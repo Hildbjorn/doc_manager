@@ -23,6 +23,8 @@ doc_manager/                     # корень репозитория (не Dja
 │   │   ├── apps.py
 │   │   ├── context_processors.py
 │   │   ├── admin_utils.py
+│   │   ├── typography.py        # типографика текстовых узлов HTML (typus)
+│   │   ├── tests.py
 │   │   ├── utils/
 │   │   │   ├── __init__.py      # реэкспорт: Communications, DateUtils, FileUtils, TextUtils
 │   │   │   ├── communications.py
@@ -82,7 +84,10 @@ doc_manager/                     # корень репозитория (не Dja
 │   │   └── bootstrap/           # scss/ + icons/
 │   ├── locale/                  # переводы (.gitkeep)
 │   └── media/                   # загруженные файлы (в .gitignore, кроме .gitkeep)
+├── .github/workflows/ci.yml     # линтер, типографика, миграции, тесты
+├── tools/typograph.py           # прогон типографики по шаблонам
 ├── requirements.txt
+├── requirements-dev.txt
 ├── ruff.toml
 └── README.md
 ```

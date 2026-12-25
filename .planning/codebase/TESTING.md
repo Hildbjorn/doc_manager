@@ -58,7 +58,7 @@ python manage.py test --keepdb -v 2   # переиспользовать тес�
   ```
   (`src/api/tests.py`)
 
-**Текущий объём:** 7 тест-классов, 21 тестовый метод:
+**Текущий объём:** 9 тест-классов, 39 тестовых методов:
 | Файл | Класс | Тестов |
 |------|-------|--------|
 | `src/home/tests.py` | `HomePageTests` | 3 |
@@ -68,6 +68,8 @@ python manage.py test --keepdb -v 2   # переиспользовать тес�
 | `src/users/tests_hardening.py` | `StoredXssTests` | 2 |
 | `src/users/tests_hardening.py` | `InactiveUsersCleanupTests` | 3 |
 | `src/users/tests_hardening.py` | `AccessTests` | 2 |
+| `src/common/tests.py` | `TypographTextTests` | 10 |
+| `src/common/tests.py` | `TypographHtmlTests` | 8 |
 
 ## Структура теста
 

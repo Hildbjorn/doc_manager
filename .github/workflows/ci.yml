@@ -26,6 +26,9 @@ jobs:
       - name: Линтер
         run: ruff check .
 
+      - name: Типографика шаблонов
+        run: python tools/typograph.py --check
+
       - name: Проверить миграции
         run: python src/manage.py makemigrations --check --dry-run
 

@@ -60,6 +60,7 @@
 
 **Инфраструктурные / утилитарные:**
 - pytils 0.4.4 — транслитерация имён файлов и slug'ов (`src/common/utils/files.py`, `src/common/utils/text.py`)
+- typus 0.2.2 — русская типографика шаблонов (`src/common/typography.py`, `tools/typograph.py`)
 - asgiref 3.14.0, sqlparse 0.6.1, tzdata 2026.6 — транзитивные зависимости Django (устанавливаются автоматически)
 
 ## Конфигурация
@@ -73,7 +74,8 @@
 - Безопасность: при `DEBUG=False` и вне `runserver` включаются `SECURE_SSL_REDIRECT`, HSTS на год, secure-cookies (`src/doc_manager/settings.py:39`)
 
 **Сборка/развёртывание:**
-- Файлов `Dockerfile`, `docker-compose*`, CI-конфигураций, `Makefile`, `pyproject.toml` нет
+- CI — `.github/workflows/ci.yml` (ruff, типографика, проверка миграций, тесты)
+- Файлов `Dockerfile`, `docker-compose*`, `Makefile`, `pyproject.toml` нет
 - Развёртывание предполагается через WSGI (`src/doc_manager/wsgi.py`) или ASGI (`src/doc_manager/asgi.py`)
 - Каталоги артефактов: `STATIC_ROOT = src/staticfiles`, `MEDIA_ROOT = src/media` (`src/doc_manager/settings.py:174`, `:182`)
 
