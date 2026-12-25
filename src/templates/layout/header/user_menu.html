@@ -49,32 +49,30 @@
       </ul>
     </li>
   {% else %}
-    <li>
-      <div class="d-flex align-self-end align-items-center">
+    <li class="nav-item dp-header-auth">
+      <div class="d-flex flex-wrap align-items-center gap-2">
         <button
           type="button"
-          class="btn btn-sm btn-link text-light me-3"
+          class="btn btn-sm btn-outline-light"
           hx-get="{% url 'profile_login_modal' %}"
           hx-target="#modal-content"
           hx-trigger="click"
           data-bs-toggle="modal"
           data-bs-target="#modal"
-          aria-label="Вход"
         >
-          <i class="bi bi-box-arrow-in-right fs-5 px-1"></i>
+          <i class="bi bi-box-arrow-in-right me-1"></i>Войти
         </button>
 
         <button
           type="button"
-          class="btn btn-sm btn-link text-light"
+          class="btn btn-sm btn-light"
           hx-get="{% url 'profile_signup_modal' %}"
           hx-target="#modal-content"
           hx-trigger="click"
           data-bs-toggle="modal"
           data-bs-target="#modal"
-          aria-label="Регистрация"
         >
-          <i class="bi bi-key fs-5 px-1"></i>
+          <i class="bi bi-person-plus me-1"></i>Регистрация
         </button>
       </div>
     </li>

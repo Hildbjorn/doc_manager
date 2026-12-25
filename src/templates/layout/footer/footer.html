@@ -4,87 +4,92 @@
   <div class="container">
     <div class="row g-4 footer__top">
       <div class="col-12 col-lg-4">
-        <a class="footer__brand" href="{% url 'index' %}#hero">
+        <a class="footer__brand" href="{% url 'index' %}#hero" aria-label="{{ site_name }} — на главную">
           <img
             class="footer__brand-logo"
             src="{% static 'img/logo.png' %}"
-            alt="{{ site_name }}"
+            alt=""
             width="36"
             height="36"
           />
           <span class="footer__brand-name">{{ site_name }}</span>
         </a>
         <p class="footer__about">
-          Заготовка Django проекта: окружение, авторизация, профиль и
-          адаптивный интерфейс готовы к работе с первого запуска.
+          Журнал входящих, исходящих и внутренних документов. Регистрация,
+          поиск, резолюции и контроль поручений — в одном рабочем месте.
         </p>
-        <div class="footer__badges">
-          <span>Django</span>
-          <span>Bootstrap 5</span>
-          <span>HTMX</span>
-          <span>SCSS</span>
-          <span>Chart.js</span>
+        <div class="footer__badges" aria-label="Ключевые возможности">
+          <span>Журнал</span>
+          <span>Поручения</span>
+          <span>Поиск</span>
+          <span>Права доступа</span>
+          <span>История действий</span>
         </div>
       </div>
 
       <div class="col-6 col-lg-2">
         <h2 class="footer__title">Разделы</h2>
         <ul class="footer__links">
-          <li><a href="{% url 'index' %}#hero">Главная</a></li>
-          <li><a href="{% url 'index' %}#about">О шаблоне</a></li>
-          <li><a href="{% url 'index' %}#stack">Стек технологий</a></li>
-          <li><a href="{% url 'index' %}#chartjs">Скорость запуска</a></li>
-        </ul>
-      </div>
-      <div class="col-6 col-lg-3">
-        <h2 class="footer__title">Стек</h2>
-        <ul class="footer__links">
-          <li><a href="{% url 'index' %}#stack-backend">Backend</a></li>
-          <li><a href="{% url 'index' %}#stack-frontend">Frontend</a></li>
-          <li><a href="{% url 'index' %}#stack-infra">Инфраструктура</a></li>
+          <li><a href="{% url 'index' %}#features">Возможности</a></li>
+          <li><a href="{% url 'index' %}#how">Как работает</a></li>
+          <li><a href="{% url 'index' %}#security">Безопасность</a></li>
+          <li><a href="{% url 'index' %}#faq">Вопросы</a></li>
         </ul>
       </div>
 
-      <div class="col-12 col-lg-3">
-        <h2 class="footer__title">Аккаунт</h2>
+      <div class="col-6 col-lg-2">
+        <h2 class="footer__title">Система</h2>
         <ul class="footer__links">
+          <li><a href="{% url 'index' %}#features">Журнал документов</a></li>
+          <li><a href="{% url 'index' %}#how">Поручения</a></li>
+          <li><a href="{% url 'index' %}#scale">Филиалы</a></li>
           {% if user.is_authenticated %}
             <li><a href="{% url 'profile' %}">Личный кабинет</a></li>
-            {% if user.is_superuser %}
-              <li>
-                <a href="{% url 'admin:index' %}" target="_blank">
-                  Админ-панель
-                </a>
-              </li>
-              <li><a href="{% url 'all_users' %}">Все пользователи</a></li>
-            {% endif %}
-          {% else %}
-            <li>
-              <a
-                href="#"
-                hx-get="{% url 'profile_login_modal' %}"
-                hx-target="#modal-content"
-                hx-trigger="click"
-                data-bs-toggle="modal"
-                data-bs-target="#modal"
-              >
-                Вход
-              </a>
-            </li>
-            <li>
-              <a
-                href="#"
-                hx-get="{% url 'profile_signup_modal' %}"
-                hx-target="#modal-content"
-                hx-trigger="click"
-                data-bs-toggle="modal"
-                data-bs-target="#modal"
-              >
-                Регистрация
-              </a>
-            </li>
           {% endif %}
         </ul>
+      </div>
+
+      <div class="col-12 col-lg-4">
+        <h2 class="footer__title">Доступ</h2>
+        <p class="footer__about footer__about--tight">
+          Доступ выдаёт администратор подразделения. Вход — по рабочей
+          электронной почте.
+        </p>
+        <div class="footer__actions">
+          {% if user.is_authenticated %}
+            <a class="btn btn-sm btn-light" href="{% url 'profile' %}">
+              <i class="bi bi-person-workspace me-1"></i>Личный кабинет
+            </a>
+            {% if user.is_superuser %}
+              <a class="btn btn-sm btn-outline-light" href="{% url 'admin:index' %}" target="_blank">
+                <i class="bi bi-sliders me-1"></i>Админ-панель
+              </a>
+            {% endif %}
+          {% else %}
+            <button
+              type="button"
+              class="btn btn-sm btn-light"
+              hx-get="{% url 'profile_login_modal' %}"
+              hx-target="#modal-content"
+              hx-trigger="click"
+              data-bs-toggle="modal"
+              data-bs-target="#modal"
+            >
+              <i class="bi bi-box-arrow-in-right me-1"></i>Войти
+            </button>
+            <button
+              type="button"
+              class="btn btn-sm btn-outline-light"
+              hx-get="{% url 'profile_signup_modal' %}"
+              hx-target="#modal-content"
+              hx-trigger="click"
+              data-bs-toggle="modal"
+              data-bs-target="#modal"
+            >
+              <i class="bi bi-person-plus me-1"></i>Регистрация
+            </button>
+          {% endif %}
+        </div>
       </div>
     </div>
 
@@ -93,7 +98,7 @@
         &copy; {% now "Y" %} {{ site_name }}
       </span>
       <span class="footer__note">
-        Собрано на Django и Bootstrap 5
+        Порядок в документах — порядок в работе
       </span>
       <a class="footer__up" href="#hero">
         Наверх<i class="bi bi-arrow-up-short"></i>

@@ -242,8 +242,11 @@ EMAIL_USE_SSL = env_bool('EMAIL_USE_SSL')
 
 # ============================= ПРОЧИЕ НАСТРОЙКИ ==============================
 
-SITE_NAME = os.environ.get('SITE_NAME', 'Django Project')
-SITE_DESCRIPTION = os.environ.get('SITE_DESCRIPTION', 'Заготовка проекта Django')
+SITE_NAME = os.environ.get('SITE_NAME', 'ДелоПоток')
+SITE_DESCRIPTION = os.environ.get(
+    'SITE_DESCRIPTION',
+    'Журнал входящих, исходящих и внутренних документов с контролем поручений',
+)
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

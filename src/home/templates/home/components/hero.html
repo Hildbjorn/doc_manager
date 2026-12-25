@@ -1,104 +1,154 @@
-<section id="hero" class="hero">
-  <span class="hero__glow hero__glow--blue" aria-hidden="true"></span>
-  <span class="hero__glow hero__glow--mint" aria-hidden="true"></span>
-
-  <div class="container position-relative">
-    <div class="row align-items-center g-4 g-lg-5">
-      <div class="col-12 col-lg-7">
-        <p class="hero__eyebrow">
-          <i class="bi bi-stars"></i>
-          Готовая основа для нового проекта
+<section id="hero" class="dp-hero">
+  <div class="container">
+    <div class="dp-hero__grid">
+      <div class="dp-hero__content">
+        <p class="dp-hero__eyebrow">
+          <span class="dp-hero__pulse" aria-hidden="true"></span>
+          Журнал документов подразделения
         </p>
 
-        <h1 class="hero__title">{{ site_name }}</h1>
+        <h1 class="dp-hero__title">
+          Документы в порядке.<br />
+          <span class="dp-hero__accent">Поручения под контролем.</span>
+        </h1>
 
-        <p class="hero__lead">
-          {{ site_description }}: авторизация, профиль, админка и адаптивный
-          интерфейс уже на месте. Остаётся добавить только свою логику.
+        <p class="dp-hero__lead">
+          Регистрируйте входящие, исходящие и внутренние документы, находите
+          нужный за секунды и видьте, кто отвечает за каждый срок. Одно рабочее
+          место вместо таблиц, папок и переписки.
         </p>
-        <ul class="hero__badges">
-          <li><i class="bi bi-filetype-py"></i>Django 6</li>
-          <li><i class="bi bi-bootstrap"></i>Bootstrap 5</li>
-          <li><i class="bi bi-lightning-charge"></i>HTMX</li>
-          <li><i class="bi bi-palette"></i>SCSS</li>
-          <li><i class="bi bi-bar-chart-line"></i>Chart.js</li>
-        </ul>
 
-        <div class="hero__actions">
+        <div class="dp-hero__actions">
           {% if user.is_authenticated %}
-            <a href="{% url 'profile' %}" class="btn btn-primary">
+            <a href="{% url 'profile' %}" class="btn dp-btn dp-btn--light">
               <i class="bi bi-person-workspace me-2"></i>Личный кабинет
             </a>
             {% if user.is_superuser %}
-              <a href="{% url 'admin:index' %}" class="btn btn-outline-light">
+              <a href="{% url 'admin:index' %}" class="btn dp-btn dp-btn--ghost">
                 <i class="bi bi-sliders me-2"></i>Админ-панель
               </a>
             {% endif %}
           {% else %}
             <button
               type="button"
-              class="btn btn-primary"
+              class="btn dp-btn dp-btn--light"
               hx-get="{% url 'profile_login_modal' %}"
               hx-target="#modal-content"
               hx-trigger="click"
               data-bs-toggle="modal"
               data-bs-target="#modal"
             >
-              <i class="bi bi-box-arrow-in-right me-2"></i>Вход
+              <i class="bi bi-box-arrow-in-right me-2"></i>Войти в систему
             </button>
-            <button
-              type="button"
-              class="btn btn-outline-light"
-              hx-get="{% url 'profile_signup_modal' %}"
-              hx-target="#modal-content"
-              hx-trigger="click"
-              data-bs-toggle="modal"
-              data-bs-target="#modal"
-            >
-              <i class="bi bi-person-plus me-2"></i>Регистрация
-            </button>
+            <a href="#how" class="btn dp-btn dp-btn--ghost">
+              <i class="bi bi-play-circle me-2"></i>Как это работает
+            </a>
           {% endif %}
-          <a href="#stack" class="btn btn-link hero__more">
-            Стек технологий<i class="bi bi-arrow-down-short"></i>
-          </a>
         </div>
+
+        <ul class="dp-hero__trust">
+          <li><i class="bi bi-shield-check"></i>Данные в контуре организации</li>
+          <li><i class="bi bi-people"></i>Роли и права доступа</li>
+          <li><i class="bi bi-clock-history"></i>История действий</li>
+        </ul>
       </div>
 
-      <div class="col-12 col-lg-5">
+      <div class="dp-hero__visual">
         <div
-          class="hero__terminal"
+          class="dp-preview"
           role="img"
-          aria-label="Пример запуска генератора в терминале"
+          aria-label="Пример журнала документов: поиск, список входящих и исходящих документов и карточка поручения с исполнителем и сроком"
         >
-          <div class="hero__terminal-bar">
-            <span class="hero__dots" aria-hidden="true"><i></i><i></i><i></i></span>
-            <span class="hero__terminal-title">терминал</span>
+          <div class="dp-preview__chrome" aria-hidden="true">
+            <span class="dp-preview__dots"><i></i><i></i><i></i></span>
+            <span class="dp-preview__title">Журнал документов</span>
+            <span class="dp-preview__year">2026</span>
           </div>
-          <pre class="hero__terminal-body"><code><span class="hero__prompt">$</span> py cdp.pyz
-<span class="hero__muted">Имя проекта:</span> mysite
-<span class="hero__muted">E-mail админа:</span> admin@example.com
-<span class="hero__ok">✓ Проект готов</span>
-<span class="hero__accent">→ http://127.0.0.1:8000</span></code></pre>
+
+          <div class="dp-preview__body" aria-hidden="true">
+            <div class="dp-preview__search">
+              <i class="bi bi-search"></i>
+              <span>Поиск по номеру, корреспонденту или содержанию</span>
+              <kbd>Ctrl K</kbd>
+            </div>
+
+            <div class="dp-preview__row dp-preview__row--head">
+              <span>Документ</span>
+              <span>Корреспондент</span>
+              <span>Статус</span>
+            </div>
+
+            <div class="dp-preview__row">
+              <span class="dp-preview__doc">
+                <b>Вх-0142/2026</b>
+                <small>Письмо о согласовании проекта</small>
+              </span>
+              <span class="dp-preview__corr">Минстрой России</span>
+              <span class="dp-pill dp-pill--progress">На исполнении</span>
+            </div>
+
+            <div class="dp-preview__row">
+              <span class="dp-preview__doc">
+                <b>Исх-0087/2026</b>
+                <small>Ответ на обращение</small>
+              </span>
+              <span class="dp-preview__corr">ООО «Стройпроект»</span>
+              <span class="dp-pill dp-pill--done">Исполнен</span>
+            </div>
+
+            <div class="dp-preview__row">
+              <span class="dp-preview__doc">
+                <b>Внутр-0031/2026</b>
+                <small>Приказ о графике работы</small>
+              </span>
+              <span class="dp-preview__corr">Отдел кадров</span>
+              <span class="dp-pill dp-pill--archive">В деле</span>
+            </div>
+
+            <div class="dp-preview__task">
+              <div class="dp-preview__task-head">
+                <span><i class="bi bi-check2-square"></i> Поручение</span>
+                <span class="dp-preview__due">до 28.12</span>
+              </div>
+              <p class="dp-preview__task-title">Подготовить ответ на письмо</p>
+              <div class="dp-preview__task-meta">
+                <span class="dp-preview__avatar">ИА</span>
+                <span>Иванов А. · исполнитель</span>
+              </div>
+              <div class="dp-preview__progress"><span></span></div>
+              <div class="dp-preview__task-foot">
+                <span>Отчёт готов</span>
+                <span>2 из 3 шагов</span>
+              </div>
+            </div>
+          </div>
         </div>
+
+        <p class="dp-hero__note">
+          <i class="bi bi-folder2-open"></i>
+          Документ, скан, резолюция и поручение связаны в одной карточке
+        </p>
       </div>
     </div>
+  </div>
 
-    <dl class="hero__stats row">
-      <div class="col-6 col-lg-3">
-        <dt>1 команда</dt>
-        <dd>до рабочего сервера</dd>
+  <div class="container">
+    <dl class="dp-hero__stats">
+      <div>
+        <dt>3 направления</dt>
+        <dd>входящие, исходящие, внутренние</dd>
       </div>
-      <div class="col-6 col-lg-3">
-        <dt>3 приложения</dt>
-        <dd>common, users, home</dd>
+      <div>
+        <dt>5 ролей</dt>
+        <dd>от делопроизводителя до руководителя</dd>
       </div>
-      <div class="col-6 col-lg-3">
-        <dt>20+ компонентов</dt>
-        <dd>форм, шаблонов и стилей</dd>
+      <div>
+        <dt>1 поиск</dt>
+        <dd>по номеру, корреспонденту и содержанию</dd>
       </div>
-      <div class="col-6 col-lg-3">
-        <dt>0 рутины</dt>
-        <dd>окружение и миграции</dd>
+      <div>
+        <dt>Полная история</dt>
+        <dd>кто, когда и что изменил</dd>
       </div>
     </dl>
   </div>

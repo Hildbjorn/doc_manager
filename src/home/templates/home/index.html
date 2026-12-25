@@ -1,7 +1,7 @@
 {% extends 'layout/base.html' %}
 {% load static %}
 
-{% block title %}{{ site_name }}{% endblock %}
+{% block title %}{{ site_name }} — журнал документов и поручений{% endblock %}
 
 {% block meta_tags %}
   {% include 'layout/components/meta_tags.html' %}
@@ -9,7 +9,12 @@
 
 {% block content %}
   {% include 'home/components/hero.html' %}
-  {% include 'home/components/about.html' %}
-  {% include 'home/components/stack.html' %}
-  {% include 'home/components/chartjs.html' %}
+  {% include 'home/components/problems.html' %}
+  {% include 'home/components/features.html' %}
+  {% include 'home/components/workflow.html' %}
+  {% include 'home/components/roles.html' %}
+  {% include 'home/components/security.html' %}
+  {% include 'home/components/scale.html' %}
+  {% include 'home/components/faq.html' %}
+  {% include 'home/components/cta.html' %}
 {% endblock %}

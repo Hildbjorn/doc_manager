@@ -1,0 +1,176 @@
+<section id="faq" class="dp-section">
+  <div class="container">
+    <div class="dp-section__head dp-section__head--center">
+      <p class="dp-eyebrow">Вопросы</p>
+      <h2 class="dp-title">Коротко о главном</h2>
+      <p class="dp-text">
+        Если ответа нет — задайте вопрос администратору подразделения.
+      </p>
+    </div>
+
+    <div class="accordion dp-faq" id="faq-accordion">
+      <div class="accordion-item">
+        <h3 class="accordion-header" id="faq-heading-1">
+          <button
+            class="accordion-button"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#faq-1"
+            aria-expanded="true"
+            aria-controls="faq-1"
+          >
+            Чем это отличается от журнала в Excel?
+          </button>
+        </h3>
+        <div
+          id="faq-1"
+          class="accordion-collapse collapse show"
+          aria-labelledby="faq-heading-1"
+          data-bs-parent="#faq-accordion"
+        >
+          <div class="accordion-body">
+            Несколько человек работают с одним журналом без копий и конфликтов
+            версий. Номера не дублируются, права разграничены, поиск идёт по
+            всем реквизитам, а история изменений сохраняется. Excel этого не
+            даёт.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h3 class="accordion-header" id="faq-heading-2">
+          <button
+            class="accordion-button collapsed"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#faq-2"
+            aria-expanded="false"
+            aria-controls="faq-2"
+          >
+            Можно ли перенести уже существующий журнал?
+          </button>
+        </h3>
+        <div
+          id="faq-2"
+          class="accordion-collapse collapse"
+          aria-labelledby="faq-heading-2"
+          data-bs-parent="#faq-accordion"
+        >
+          <div class="accordion-body">
+            Да. Предусмотрен импорт из Excel: вы загружаете файл, сопоставляете
+            колонки, проверяете предпросмотр и получаете отчёт об ошибках.
+            Дубликаты по внешнему номеру пропускаются.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h3 class="accordion-header" id="faq-heading-3">
+          <button
+            class="accordion-button collapsed"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#faq-3"
+            aria-expanded="false"
+            aria-controls="faq-3"
+          >
+            Нужно ли распознавание текста сканов?
+          </button>
+        </h3>
+        <div
+          id="faq-3"
+          class="accordion-collapse collapse"
+          aria-labelledby="faq-heading-3"
+          data-bs-parent="#faq-accordion"
+        >
+          <div class="accordion-body">
+            На первом этапе поиск идёт по реквизитам и заголовкам — этого
+            хватает для большинства запросов. Распознавание текста сканов
+            планируется отдельным этапом, когда накопится база документов.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h3 class="accordion-header" id="faq-heading-4">
+          <button
+            class="accordion-button collapsed"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#faq-4"
+            aria-expanded="false"
+            aria-controls="faq-4"
+          >
+            Где хранятся файлы и кто их видит?
+          </button>
+        </h3>
+        <div
+          id="faq-4"
+          class="accordion-collapse collapse"
+          aria-labelledby="faq-heading-4"
+          data-bs-parent="#faq-accordion"
+        >
+          <div class="accordion-body">
+            Файлы хранятся на сервере организации. Прямых ссылок нет: перед
+            каждым открытием или скачиванием система проверяет права. Действия
+            попадают в журнал, резервные копии делаются ежедневно.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h3 class="accordion-header" id="faq-heading-5">
+          <button
+            class="accordion-button collapsed"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#faq-5"
+            aria-expanded="false"
+            aria-controls="faq-5"
+          >
+            Сколько человек может работать одновременно?
+          </button>
+        </h3>
+        <div
+          id="faq-5"
+          class="accordion-collapse collapse"
+          aria-labelledby="faq-heading-5"
+          data-bs-parent="#faq-accordion"
+        >
+          <div class="accordion-body">
+            На старте — подразделение. Модель данных рассчитана на организацию и
+            филиалы, а при росте нагрузка переносится на PostgreSQL без
+            переписывания приложения.
+          </div>
+        </div>
+      </div>
+
+      <div class="accordion-item">
+        <h3 class="accordion-header" id="faq-heading-6">
+          <button
+            class="accordion-button collapsed"
+            type="button"
+            data-bs-toggle="collapse"
+            data-bs-target="#faq-6"
+            aria-expanded="false"
+            aria-controls="faq-6"
+          >
+            Можно ли пользоваться с телефона?
+          </button>
+        </h3>
+        <div
+          id="faq-6"
+          class="accordion-collapse collapse"
+          aria-labelledby="faq-heading-6"
+          data-bs-parent="#faq-accordion"
+        >
+          <div class="accordion-body">
+            Интерфейс адаптирован для планшета и телефона: можно посмотреть
+            документ, проверить поручение и отправить отчёт. Массовая
+            регистрация и печать журнала удобнее с компьютера.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
