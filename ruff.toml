@@ -18,8 +18,5 @@ ignore = [
     "B008",
 ]
 
-[lint.per-file-ignores]
-"**/test_settings.py" = ["F405", "F403"]
-
 [format]
 quote-style = "single"

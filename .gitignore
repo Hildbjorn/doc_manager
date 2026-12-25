@@ -21,6 +21,7 @@ venv/
 *.log
 *.pot
 db.sqlite3
+*.sqlite3
 staticfiles/
 src/media/*
 !src/media/.gitkeep

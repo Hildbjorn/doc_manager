@@ -4,6 +4,7 @@ django-htmx==1.29.0
 django-widget-tweaks==1.6.0
 django-simple-captcha==0.8.0
 Pillow==13.0.0
+psycopg[binary]==3.3.11
 python-dotenv==1.2.4
 pytils==0.4.4
 djangorestframework==3.18.3
