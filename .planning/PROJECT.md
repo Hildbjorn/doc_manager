@@ -18,6 +18,24 @@
 что с ним происходит.** Если всё остальное сломается, журнал регистрации, поиск и
 контроль исполнительской дисциплины должны работать.
 
+## Current Milestone: v1.0 Журнал регистрации
+
+**Goal:** Дать делопроизводителю рабочий журнал: документ регистрируется, получает
+номер, хранит скан, находится поиском и виден только тем, кому положено.
+
+**Target features:**
+- Оргструктура (организация, филиал, подразделение) и роли через группы Django
+- Справочники: корреспонденты, виды документов, номенклатура дел, теги
+- Нумерация по настраиваемому шаблону с раздельными счётчиками
+- Регистрация входящих, исходящих и внутренних документов
+- Карточка документа: реквизиты, файлы, связи, история
+- Файлы: лимиты, MIME, SHA-256, защищённая выдача
+- Список, поиск и сохранённые фильтры
+- Печать регистрационной карточки и журнала за период
+- Импорт существующего журнала из Excel
+- Аудит действий: вход, просмотр, скачивание, изменение, экспорт
+- Дашборд: мои документы, на исполнении, просрочено, статистика за период
+
 ## Domain Concept
 
 ### Границы первого продукта
@@ -384,5 +402,24 @@ PostgreSQL на сервере организации. Пользователе�
 
 ---
 
+## Evolution
+
+This document evolves at phase transitions and milestone boundaries.
+
+**After each phase transition** (via `/gsd-transition`):
+1. Requirements invalidated? → Move to Out of Scope with reason
+2. Requirements validated? → Move to Validated with phase reference
+3. New requirements emerged? → Add to Active
+4. Decisions to log? → Add to Key Decisions
+5. "What This Is" still accurate? → Update if drifted
+
+**After each milestone** (via `/gsd:complete-milestone`):
+1. Full review of all sections
+2. Core Value check — still the right priority?
+3. Audit Out of Scope — reasons still valid?
+4. Update Context with current state
+
+---
+
 *Last updated: 2026-12-25 after closing the pre-M1 security and infrastructure
-checklist.*
+checklist and starting milestone v1.0.*
