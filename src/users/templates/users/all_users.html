@@ -31,7 +31,7 @@
                     {% if user.position %}{{ user.position|upper }}{% else %}&mdash;&mdash;&mdash;{% endif %}
                   </p>
                   <p class="fw-bold fs-7 m-0 pt-3">
-                    {% if user.company %}{{ user.company|upper|replace_n|safe }}{% else %}&mdash;&mdash;&mdash;{% endif %}
+                    {% if user.company %}{{ user.company|upper|replace_n }}{% else %}&mdash;&mdash;&mdash;{% endif %}
                   </p>
                 </a>
               </div>

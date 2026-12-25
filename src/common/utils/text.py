@@ -7,6 +7,7 @@ from typing import Any
 from uuid import uuid4
 
 import pytils
+from django.utils.html import escape
 from django.utils.text import slugify
 
 
@@ -15,12 +16,12 @@ class TextUtils:
 
     @staticmethod
     def replace_newlines(value: str | None) -> str:
-        """Заменяет переносы строк на HTML-теги <br>."""
+        """Экранирует HTML и заменяет переносы строк на теги <br />."""
         if value is None:
             return ''
         if not isinstance(value, str):
             value = str(value)
-        return value.replace('\n', '<br />')
+        return escape(value).replace('\n', '<br />')
 
     @staticmethod
     def format_number(number: float, decimal_places: int = 2) -> str:

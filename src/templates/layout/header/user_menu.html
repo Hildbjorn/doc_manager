@@ -28,12 +28,17 @@
             </a>
           </li>
           <li>
-            <form action="{% url 'delete_inactive_profiles' %}" method="post">
-              {% csrf_token %}
-              <button type="submit" class="dropdown-item text-danger">
-                <i class="bi bi-trash me-2"></i>Удалить неактивных
-              </button>
-            </form>
+            <button
+              type="button"
+              class="dropdown-item text-danger"
+              hx-get="{% url 'delete_inactive_profiles_confirmation' %}"
+              hx-target="#modal-content"
+              hx-trigger="click"
+              data-bs-toggle="modal"
+              data-bs-target="#modal"
+            >
+              <i class="bi bi-trash me-2"></i>Удалить неактивных
+            </button>
           </li>
         {% endif %}
 

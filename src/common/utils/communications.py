@@ -48,19 +48,13 @@ class Communications:
         """Отправляет email."""
         if not Communications.email_settings_ready():
             logger.warning(
-                'Настройки email не заданы. Письмо не отправлено.',
+                'Настройки email не заданы. Письмо не отправлено: %s',
+                subject,
                 extra={
-                    'subject': subject,
                     'recipients': recipient_list,
                     'message_preview': message[:100],
                 },
             )
-            print(f'\n{"=" * 50}')
-            print('EMAIL (не отправлен — настройки не заданы):')
-            print(f'Subject: {subject}')
-            print(f'To: {", ".join(recipient_list)}')
-            print(f'Message: {message[:200]}...')
-            print(f'{"=" * 50}\n')
             return False
 
         try:
@@ -119,10 +113,7 @@ class Communications:
     ) -> bool:
         """Отправляет email команде (суперпользователям и staff)."""
         try:
-            try:
-                user_model = apps.get_model('users', 'Profile')
-            except LookupError:
-                from django.contrib.auth.models import User as user_model  # noqa: N813
+            user_model = apps.get_model('users', 'Profile')
 
             recipients = []
             if include_superusers:

@@ -1,5 +1,3 @@
-import re
-
 from captcha.fields import CaptchaField, CaptchaTextInput
 from django import forms
 from django.contrib.auth import password_validation
@@ -10,6 +8,24 @@ from django.contrib.auth.forms import (
 )
 
 from .models import Profile
+
+
+class EmailNormalizationMixin:
+    """Приводит e-mail к нижнему регистру и проверяет уникальность."""
+
+    def clean_email(self):
+        email = (self.cleaned_data.get('email') or '').strip().lower()
+        if not email:
+            return email
+
+        queryset = Profile.objects.filter(email__iexact=email)
+        if self.instance.pk:
+            queryset = queryset.exclude(pk=self.instance.pk)
+        if queryset.exists():
+            raise forms.ValidationError(
+                'Пользователь с таким e-mail уже зарегистрирован'
+            )
+        return email
 
 
 class EmailAuthenticationForm(AuthenticationForm):
@@ -27,8 +43,11 @@ class EmailAuthenticationForm(AuthenticationForm):
         ),
     )
 
+    def clean_username(self):
+        return (self.cleaned_data.get('username') or '').strip().lower()
 
-class ProfileCreationForm(UserCreationForm):
+
+class ProfileCreationForm(EmailNormalizationMixin, UserCreationForm):
     email = forms.EmailField(
         label='E-mail',
         required=True,
@@ -101,9 +120,6 @@ class ProfileCreationForm(UserCreationForm):
 
     def save(self, commit=True):
         user = super().save(commit=False)
-        if not user.nic_name and user.email:
-            base = re.sub(r'[^a-zA-Z0-9]', '', user.email.split('@')[0])
-            user.nic_name = (base or 'USER').upper()
         if commit:
             user.save()
         return user
@@ -120,7 +136,7 @@ class ProfileCreationForm(UserCreationForm):
         )
 
 
-class ProfileChangeForm(UserChangeForm):
+class ProfileChangeForm(EmailNormalizationMixin, UserChangeForm):
     """Форма изменения пользователя в админ-панели."""
 
     class Meta:
@@ -132,7 +148,7 @@ class ProfileChangeForm(UserChangeForm):
         }
 
 
-class ProfileUpdateForm(forms.ModelForm):
+class ProfileUpdateForm(EmailNormalizationMixin, forms.ModelForm):
     """Форма обновления данных пользователя."""
 
     nic_name = forms.CharField(
@@ -283,12 +299,11 @@ class ProfileUpdateForm(forms.ModelForm):
         )
 
     def clean_nic_name(self):
-        nic_name = self.cleaned_data.get('nic_name')
+        nic_name = (self.cleaned_data.get('nic_name') or '').strip().upper()
         if not nic_name:
             return nic_name
 
-        upper_nic_name = nic_name.upper()
-        queryset = Profile.objects.filter(nic_name=upper_nic_name)
+        queryset = Profile.objects.filter(nic_name__iexact=nic_name)
         if self.instance.pk:
             queryset = queryset.exclude(pk=self.instance.pk)
         if queryset.exists():

@@ -1,3 +1,5 @@
+from datetime import timedelta
+
 from django.conf import settings
 from django.contrib import messages
 from django.contrib.auth import login, logout
@@ -10,6 +12,7 @@ from django.http import HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.template import loader
 from django.urls import reverse, reverse_lazy
+from django.utils import timezone
 from django.utils.encoding import force_bytes, force_str
 from django.utils.http import (
     url_has_allowed_host_and_scheme,
@@ -43,6 +46,7 @@ __all__ = (
     'SuperuserDeleteDenied',
     'ProfileDeleteView',
     'AllUsersView',
+    'DeleteAllInactiveUsersConfirmation',
     'DeleteAllInactiveUsersView',
     'profile_activate',
     'email_confirm_done',
@@ -65,7 +69,7 @@ def _send_activation_email(request, user):
         'users/mail_layouts/email_confirm_mail.html',
         context,
     )
-    Communications.send_email_to_user(
+    return Communications.send_email_to_user(
         subject='Подтверждение E-mail',
         message=html_message,
         html_message=html_message,
@@ -83,8 +87,15 @@ class SignUpView(SuccessMessageMixin, CreateView):
         user = form.save(commit=False)
         user.is_active = False
         user.save()
-        _send_activation_email(self.request, user)
-        return super().form_valid(form)
+        self.object = user
+
+        if not _send_activation_email(self.request, user):
+            messages.warning(
+                self.request,
+                'Аккаунт создан, но письмо с подтверждением отправить '
+                'не удалось. Обратитесь к администратору.',
+            )
+        return HttpResponseRedirect(self.get_success_url())
 
     def get_success_url(self):
         return reverse('email_confirm_done')
@@ -107,8 +118,14 @@ class SignupModalView(SuccessMessageMixin, View):
         user = form.save(commit=False)
         user.is_active = False
         user.save()
-        messages.success(request, self.success_message)
-        _send_activation_email(request, user)
+        if _send_activation_email(request, user):
+            messages.success(request, self.success_message)
+        else:
+            messages.warning(
+                request,
+                'Аккаунт создан, но письмо с подтверждением отправить '
+                'не удалось. Обратитесь к администратору.',
+            )
         return render(request, 'users/components/email_confirm_done_modal.html')
 
 
@@ -141,51 +158,47 @@ class CustomPasswordResetView(FormView):
     form_class = PasswordResetForm
 
     def form_valid(self, form):
-        email = form.cleaned_data['email']
-        try:
-            user = Profile.objects.get(email=email)
-        except Profile.DoesNotExist:
-            messages.success(
-                self.request,
-                'Если пользователь с таким e-mail существует, письмо будет отправлено.',
+        email = form.cleaned_data['email'].strip().lower()
+        user = Profile.objects.filter(email__iexact=email).first()
+
+        if user is not None:
+            from django.contrib.auth.tokens import default_token_generator
+
+            context = {
+                'protocol': 'https' if self.request.is_secure() else 'http',
+                'domain': self.request.get_host(),
+                'uid': urlsafe_base64_encode(force_bytes(user.pk)),
+                'token': default_token_generator.make_token(user),
+                'user': user,
+                'subject': 'Сброс пароля',
+                'site_name': settings.SITE_NAME,
+            }
+            html_message = loader.render_to_string(
+                'registration/password_reset_email.html',
+                context,
             )
-            return super().form_valid(form)
+            Communications.send_email_to_user(
+                subject=context['subject'],
+                message=html_message,
+                html_message=html_message,
+                email=user.email,
+            )
 
-        from django.contrib.auth.tokens import default_token_generator
-
-        context = {
-            'protocol': 'https' if self.request.is_secure() else 'http',
-            'domain': self.request.get_host(),
-            'uid': urlsafe_base64_encode(force_bytes(user.pk)),
-            'token': default_token_generator.make_token(user),
-            'user': user,
-            'subject': 'Сброс пароля',
-            'site_name': settings.SITE_NAME,
-        }
-        html_message = loader.render_to_string(
-            'registration/password_reset_email.html',
-            context,
-        )
-        Communications.send_email_to_user(
-            subject=context['subject'],
-            message=html_message,
-            html_message=html_message,
-            email=email,
-        )
+        # Одинаковый ответ не зависит от того, зарегистрирован ли адрес.
         messages.success(
             self.request,
-            'Письмо с инструкциями по восстановлению пароля отправлено.',
+            'Если пользователь с таким e-mail существует, '
+            'письмо с инструкциями будет отправлено.',
         )
         return super().form_valid(form)
 
 
-class ProfileUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
+class ProfileUpdateView(LoginRequiredMixin, UpdateView):
     """Редактирование профиля пользователя."""
 
     model = Profile
     form_class = ProfileUpdateForm
     template_name = 'users/profile.html'
-    success_message = 'Данные успешно обновлены.'
 
     def get_object(self, queryset=None):
         return get_object_or_404(Profile, pk=self.request.user.pk)
@@ -197,6 +210,36 @@ class ProfileUpdateView(LoginRequiredMixin, SuccessMessageMixin, UpdateView):
         context = super().get_context_data(**kwargs)
         context['user'] = self.get_object()
         return context
+
+    def form_valid(self, form):
+        old_email = (
+            Profile.objects.filter(pk=self.request.user.pk)
+            .values_list('email', flat=True)
+            .first()
+        )
+        response = super().form_valid(form)
+
+        if old_email and self.object.email != old_email:
+            self.object.is_active = False
+            self.object.save(update_fields=['is_active'])
+            sent = _send_activation_email(self.request, self.object)
+            logout(self.request)
+            if sent:
+                messages.info(
+                    self.request,
+                    'E-mail изменён. Мы отправили письмо для подтверждения '
+                    'нового адреса.',
+                )
+            else:
+                messages.warning(
+                    self.request,
+                    'E-mail изменён, но письмо с подтверждением отправить '
+                    'не удалось. Обратитесь к администратору.',
+                )
+            return redirect('email_confirm_done')
+
+        messages.success(self.request, 'Данные успешно обновлены.')
+        return response
 
 
 class CustomLoginView(LoginView):
@@ -258,7 +301,7 @@ class CustomLogoutView(LogoutView):
     next_page = reverse_lazy('index')
 
 
-class ProfileDeleteConfirmation(TemplateView):
+class ProfileDeleteConfirmation(LoginRequiredMixin, TemplateView):
     """Подтверждение удаления профиля."""
 
     def get_template_names(self, **kwargs):
@@ -313,17 +356,59 @@ class AllUsersView(UserPassesTestMixin, LoginRequiredMixin, ListView):
         return self.request.user.is_superuser
 
 
+class DeleteAllInactiveUsersConfirmation(LoginRequiredMixin, View):
+    """Подтверждение массового удаления неактивных пользователей."""
+
+    template_name = 'users/components/delete_inactive_confirmation.html'
+
+    def get(self, request, *args, **kwargs):
+        if not request.user.is_superuser:
+            return render(request, 'layout/access_denied.html', status=403)
+
+        cutoff = timezone.now() - timedelta(
+            days=settings.INACTIVE_USER_RETENTION_DAYS
+        )
+        count = Profile.objects.filter(
+            is_active=False,
+            is_superuser=False,
+            date_joined__lt=cutoff,
+        ).count()
+        return render(
+            request,
+            self.template_name,
+            {
+                'count': count,
+                'retention_days': settings.INACTIVE_USER_RETENTION_DAYS,
+            },
+        )
+
+
 class DeleteAllInactiveUsersView(LoginRequiredMixin, View):
-    """Удаление неактивных пользователей."""
+    """Удаление неактивных пользователей с истёкшим сроком ожидания."""
 
     def post(self, request, *args, **kwargs):
-        if request.user.is_authenticated and request.user.is_superuser:
-            inactive_users = Profile.objects.filter(is_active=False)
-            if inactive_users.exists():
-                inactive_users.delete()
-                messages.success(request, 'Неактивные профили удалены.')
-            else:
-                messages.warning(request, 'В сервисе нет неактивных пользователей.')
+        if not request.user.is_superuser:
+            messages.error(
+                request,
+                'У вас нет прав для выполнения этого действия.',
+            )
+            return redirect('all_users')
+
+        cutoff = timezone.now() - timedelta(
+            days=settings.INACTIVE_USER_RETENTION_DAYS
+        )
+        inactive_users = Profile.objects.filter(
+            is_active=False,
+            is_superuser=False,
+            date_joined__lt=cutoff,
+        )
+        count = inactive_users.count()
+        if count:
+            inactive_users.delete()
+            messages.success(request, f'Удалено профилей: {count}.')
         else:
-            messages.error(request, 'У вас нет прав для выполнения этого действия.')
+            messages.warning(
+                request,
+                'Нет неактивных профилей с истёкшим сроком ожидания.',
+            )
         return redirect('all_users')

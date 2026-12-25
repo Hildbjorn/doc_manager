@@ -37,8 +37,8 @@ def verbose_name(instance: Any, field_name: str) -> str:
 
 @register.filter(is_safe=True)
 def replace_n(value: str | None) -> str:
-    """Заменяет переносы строк на теги <br>."""
-    return TextUtils.replace_newlines(value)
+    """Экранирует HTML и заменяет переносы строк на теги <br />."""
+    return mark_safe(TextUtils.replace_newlines(value))
 
 
 @register.filter
@@ -87,11 +87,17 @@ def replace_comma(value: str) -> str:
 
 @register.filter(is_safe=True)
 def js(obj: Any) -> str:
-    """Конвертирует объект в JSON-строку."""
+    """Конвертирует объект в JSON-строку, безопасную для вставки в <script>."""
     try:
-        return mark_safe(json.dumps(obj, default=str))
+        payload = json.dumps(obj, default=str)
     except (TypeError, ValueError):
         return 'null'
+    payload = (
+        payload.replace('&', '\\u0026')
+        .replace('<', '\\u003C')
+        .replace('>', '\\u003E')
+    )
+    return mark_safe(payload)
 
 
 @register.simple_tag()

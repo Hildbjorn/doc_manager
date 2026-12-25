@@ -2,8 +2,13 @@
 Утилиты для работы с датами и временем.
 """
 
+import logging
 from datetime import date, datetime
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+
+from django.utils import timezone as django_timezone
+
+logger = logging.getLogger(__name__)
 
 
 class DateUtils:
@@ -36,8 +41,8 @@ class DateUtils:
             try:
                 return datetime.now(ZoneInfo(timezone))
             except ZoneInfoNotFoundError:
-                print(f'Неизвестная таймзона: {timezone}')
-        return datetime.now()
+                logger.warning('Неизвестная таймзона: %s', timezone)
+        return django_timezone.now()
 
     @staticmethod
     def calculate_period(start_year: int, end_year: int | None = None) -> int:

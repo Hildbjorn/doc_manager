@@ -12,7 +12,7 @@
                   {% elif message.tags == 'error' %}bi-x-circle
                   {% else %}bi-info-circle{% endif %}
                   pe-2"></i>
-                <div>{{ message|safe }}</div>
+                <div>{{ message|linebreaksbr }}</div>
               </div>
               <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Закрыть"></button>
             </div>

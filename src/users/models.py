@@ -1,3 +1,4 @@
+import logging
 import os
 import re
 import shutil
@@ -7,12 +8,15 @@ from django.conf import settings
 from django.contrib.auth.base_user import AbstractBaseUser
 from django.contrib.auth.models import PermissionsMixin
 from django.db import models
+from django.db.models.functions import Lower
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from common.utils.files import FileUtils
 
 from .managers import ProfileManager
+
+logger = logging.getLogger(__name__)
 
 
 class Profile(AbstractBaseUser, PermissionsMixin):
@@ -102,23 +106,58 @@ class Profile(AbstractBaseUser, PermissionsMixin):
     objects = ProfileManager()
 
     def save(self, *args, **kwargs):
+        if self.email:
+            self.email = self.email.strip().lower()
+        if self.nic_name:
+            self.nic_name = self.nic_name.strip().upper()
         if not self.nic_name and self.email:
-            base_nic_name = re.sub(r'[^a-zA-Z0-9]', '', self.email.split('@')[0])
-            base_nic_name = base_nic_name.upper() or 'USER'
-            candidate = base_nic_name
-            counter = 1
-            while Profile.objects.filter(nic_name=candidate).exclude(
-                pk=self.pk
-            ).exists():
-                candidate = f'{base_nic_name}_{counter:03}'
-                counter += 1
-            self.nic_name = candidate
+            self.nic_name = self._generate_nic_name()
+
+        update_fields = kwargs.get('update_fields')
+        process_image = bool(self.image) and (
+            update_fields is None or 'image' in update_fields
+        )
+        if process_image and self.pk:
+            old_image = (
+                Profile.objects.filter(pk=self.pk)
+                .values_list('image', flat=True)
+                .first()
+            )
+            process_image = old_image != self.image.name
 
         super().save(*args, **kwargs)
 
-        if self.image:
-            FileUtils.resize_and_crop_image(self.image.path, self.max_size)
-            super().save(*args, **kwargs)
+        if process_image and self.image:
+            try:
+                FileUtils.resize_and_crop_image(self.image.path, self.max_size)
+            except (FileNotFoundError, OSError, RuntimeError) as exc:
+                logger.warning(
+                    'Не удалось обработать аватар профиля %s: %s',
+                    self.pk,
+                    exc,
+                )
+
+    def _generate_nic_name(self) -> str:
+        """Строит свободный псевдоним из локальной части e-mail."""
+        local_part = self.email.split('@')[0] if self.email else ''
+        base = re.sub(r'[^A-Z0-9]', '', local_part.upper()) or 'USER'
+        candidate = base
+        counter = 1
+        while (
+            Profile.objects.filter(nic_name__iexact=candidate)
+            .exclude(pk=self.pk)
+            .exists()
+        ):
+            candidate = f'{base}_{counter:03d}'
+            counter += 1
+        return candidate
+
+    def clean(self):
+        super().clean()
+        if self.email:
+            self.email = self.email.strip().lower()
+        if self.nic_name:
+            self.nic_name = self.nic_name.strip().upper()
 
     def delete(self, *args, **kwargs):
         """Удаляет объект, связанные файлы и пустые директории."""
@@ -174,4 +213,14 @@ class Profile(AbstractBaseUser, PermissionsMixin):
             'last_name',
             'first_name',
             'middle_name',
+        ]
+        constraints = [
+            models.UniqueConstraint(
+                Lower('email'),
+                name='uniq_profile_email_lower',
+            ),
+            models.UniqueConstraint(
+                Lower('nic_name'),
+                name='uniq_profile_nic_name',
+            ),
         ]

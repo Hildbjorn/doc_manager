@@ -6,6 +6,7 @@ from .views import (
     CustomLoginView,
     CustomLogoutView,
     CustomPasswordResetView,
+    DeleteAllInactiveUsersConfirmation,
     DeleteAllInactiveUsersView,
     LoginModalView,
     ProfileDeleteConfirmation,
@@ -76,6 +77,11 @@ urlpatterns = [
         'delete-inactive-profiles/',
         DeleteAllInactiveUsersView.as_view(),
         name='delete_inactive_profiles',
+    ),
+    path(
+        'delete-inactive-profiles/confirmation/',
+        DeleteAllInactiveUsersConfirmation.as_view(),
+        name='delete_inactive_profiles_confirmation',
     ),
     path('all-users/', AllUsersView.as_view(), name='all_users'),
 ]

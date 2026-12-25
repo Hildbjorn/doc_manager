@@ -5,7 +5,6 @@
 """
 
 import os
-import sys
 from pathlib import Path
 
 from django.core.exceptions import ImproperlyConfigured
@@ -17,7 +16,15 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 
 load_dotenv(dotenv_path=BASE_DIR / '.env')
 
-DEBUG = os.environ.get('DEBUG', '').lower() in {'true', '1', 'yes'}
+
+def env_bool(name, default=False):
+    value = os.environ.get(name)
+    if value is None:
+        return default
+    return value.lower() in {'true', '1', 'yes'}
+
+
+DEBUG = env_bool('DEBUG')
 
 SECRET_KEY = os.environ.get('SECRET_KEY')
 if not SECRET_KEY:
@@ -30,23 +37,26 @@ ALLOWED_HOSTS = [
     for host in os.environ.get('ALLOWED_HOSTS', '').split(',')
     if host.strip()
 ]
-if not ALLOWED_HOSTS and DEBUG:
-    ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+if not ALLOWED_HOSTS:
+    if DEBUG:
+        ALLOWED_HOSTS = ['localhost', '127.0.0.1']
+    else:
+        raise ImproperlyConfigured(
+            'ALLOWED_HOSTS не задан. Укажите домены через запятую в .env.'
+        )
 
 
 # =============================== БЕЗОПАСНОСТЬ ================================
 
-if not DEBUG and not any([
-    os.environ.get('RUNNING_DEVELOPMENT_SERVER', '').lower() == 'true',
-    'runserver' in sys.argv,
-]):
+if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SESSION_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
     SECURE_HSTS_PRELOAD = True
     SECURE_SSL_REDIRECT = True
-    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+    if env_bool('TRUST_PROXY_HEADERS'):
+        SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
 
 
 # ========================= ПРИЛОЖЕНИЯ И МИДДЛВАРЫ ===========================
@@ -130,13 +140,34 @@ else:
         'default': {
             'ENGINE': 'django.db.backends.sqlite3',
             'NAME': BASE_DIR / os.environ.get('DATABASE_NAME', 'db.sqlite3'),
+            'OPTIONS': {
+                'timeout': int(os.environ.get('SQLITE_TIMEOUT', '20')),
+            },
         }
     }
+
+
+# ================================== КЕШ =====================================
+
+CACHES = {
+    'default': {
+        'BACKEND': os.environ.get(
+            'CACHE_BACKEND',
+            'django.core.cache.backends.locmem.LocMemCache',
+        ),
+        'LOCATION': os.environ.get('CACHE_LOCATION', 'doc-manager'),
+        'TIMEOUT': int(os.environ.get('CACHE_TIMEOUT', '300')),
+    }
+}
 
 
 # ============================= АУТЕНТИФИКАЦИЯ ================================
 
 AUTH_USER_MODEL = 'users.Profile'
+
+AUTHENTICATION_BACKENDS = [
+    'users.backends.EmailBackend',
+]
 
 LOGIN_URL = 'profile_login'
 LOGIN_REDIRECT_URL = 'index'
@@ -207,24 +238,20 @@ REST_FRAMEWORK = {
         'rest_framework.authentication.SessionAuthentication',
     ),
     'DEFAULT_PERMISSION_CLASSES': (
-        'rest_framework.permissions.IsAuthenticatedOrReadOnly',
+        'rest_framework.permissions.IsAuthenticated',
     ),
     'DEFAULT_RENDERER_CLASSES': (
         'rest_framework.renderers.JSONRenderer',
-        'rest_framework.renderers.BrowsableAPIRenderer',
+    )
+    + (
+        ('rest_framework.renderers.BrowsableAPIRenderer',)
+        if DEBUG
+        else ()
     ),
 }
 
 
 # ========================== ЭЛЕКТРОННАЯ ПОЧТА ===============================
-
-
-def env_bool(name, default=False):
-    value = os.environ.get(name)
-    if value is None:
-        return default
-    return value.lower() in {'true', '1', 'yes'}
-
 
 EMAIL_BACKEND = os.environ.get('EMAIL_BACKEND') or (
     'django.core.mail.backends.console.EmailBackend'
@@ -247,6 +274,46 @@ SITE_DESCRIPTION = os.environ.get(
     'SITE_DESCRIPTION',
     'Журнал входящих, исходящих и внутренних документов с контролем поручений',
 )
+
+INACTIVE_USER_RETENTION_DAYS = int(
+    os.environ.get('INACTIVE_USER_RETENTION_DAYS', '7')
+)
+
+
+# =============================== ЛОГИРОВАНИЕ ================================
+
+LOGGING = {
+    'version': 1,
+    'disable_existing_loggers': False,
+    'formatters': {
+        'verbose': {
+            'format': '{levelname} {asctime} {name} {message}',
+            'style': '{',
+        },
+    },
+    'handlers': {
+        'console': {
+            'class': 'logging.StreamHandler',
+            'formatter': 'verbose',
+        },
+    },
+    'root': {
+        'handlers': ['console'],
+        'level': os.environ.get('LOG_LEVEL', 'INFO'),
+    },
+    'loggers': {
+        'django.request': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+        'django.security': {
+            'handlers': ['console'],
+            'level': 'WARNING',
+            'propagate': False,
+        },
+    },
+}
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 

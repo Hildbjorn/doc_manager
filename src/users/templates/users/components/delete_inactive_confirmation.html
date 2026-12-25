@@ -1,0 +1,42 @@
+{% load static %}
+
+<div class="modal-header bg-danger-subtle rounded-top ps-xl-4">
+  <h3 class="modal-title align-middle text-danger" id="staticBackdropLabel">
+    <i class="bi bi-trash me-3"></i>Удаление неактивных профилей
+  </h3>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+</div>
+
+<div class="modal-body bg-danger-subtle ps-xl-4">
+  <h3 class="text-danger mb-3">Внимание!</h3>
+  {% if count %}
+    <p>
+      Будет безвозвратно удалено профилей:
+      <span class="text-primary fw-bold">{{ count }}</span>.
+    </p>
+    <p>
+      Удаляются только профили, которые не входили в систему дольше
+      {{ retention_days }} дней. Заявки, ожидающие
+      подтверждения e-mail, остаются.
+    </p>
+    <p>Это действие необратимо.</p>
+  {% else %}
+    <p>Нет неактивных профилей с истёкшим сроком ожидания — удалять нечего.</p>
+  {% endif %}
+</div>
+
+<div class="modal-footer bg-danger-subtle rounded-bottom ps-xl-4">
+  <button type="button" class="btn btn-outline-primary me-2" data-bs-dismiss="modal">
+    Закрыть
+  </button>
+  {% if count %}
+    <form action="{% url 'delete_inactive_profiles' %}" method="post" hx-indicator="#spinner_modal">
+      {% csrf_token %}
+      <button type="submit" class="btn btn-danger">
+        <i class="bi bi-trash me-2"></i>Удалить
+      </button>
+    </form>
+  {% endif %}
+</div>
+
+{% include 'layout/components/spinner_modal.html' %}
