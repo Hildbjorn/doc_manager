@@ -29,3 +29,7 @@ src/media/*
 .idea/
 .vscode/
 .history/
+
+# Архивы окружения (могут содержать .env)
+*.zip
+

@@ -98,7 +98,7 @@
 ## Соответствие окружению и документации
 
 - `requirements.txt` и фактическое окружение совпадают (проверено `pip list` в `env/`)
-- Текст лендинга `src/home/templates/home/components/stack.html:25` указывает «Django 6.x», фактически установлен Django 5.2.20 — при обновлении документации опираться на `requirements.txt`
+- Версии в текстах лендинга больше не дублируются: секция «Стек технологий» удалена при редизайне, источник истины — `requirements.txt` (Django 5.2.20)
 - Локализация: `LANGUAGE_CODE = 'ru'`, `TIME_ZONE = 'Europe/Moscow'`, `LANGUAGES = [('ru', ...), ('en', ...)]`, `LOCALE_PATHS = [src/locale]`; каталог `src/locale` содержит только `.gitkeep`, переводы не скомпилированы
 
 ---

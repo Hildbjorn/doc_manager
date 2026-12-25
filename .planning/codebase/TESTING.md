@@ -157,7 +157,8 @@ class AuthenticationTests(TestCase):
 
 **Что реально покрыто:**
 - `src/home/tests.py`: рендер главной (`reverse('index')` → 200), наличие секции
-  `id="hero"`, секции `id="chartjs"` и локального `chart.umd.min.js`.
+  `id="hero"`, продуктовых секций лендинга (`problems`, `features`, `how`,
+  `roles`, `security`, `scale`, `faq`, `start`), фирменного логотипа и названия.
 - `src/users/tests.py`: рендер страниц входа (`profile_login`) и регистрации
   (`profile_signup`), доступ авторизованного пользователя к `profile`.
 - `src/api/tests.py`: публичность `/api/health/` (`status == 'ok'`), обязательность

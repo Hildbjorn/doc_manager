@@ -19,7 +19,7 @@ header {
         background-color: rgba($primary, 0.85) !important;
     }
 
-    img#navbar_brand_logo {
+    a.navbar-brand img {
         max-width: $brand_size;
         max-height: $brand_size;
         width: auto;

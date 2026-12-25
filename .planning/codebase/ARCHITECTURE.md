@@ -270,7 +270,7 @@ HTMX-фрагменты вместо SPA.
 
 Правила композиции, наблюдаемые в коде:
 - Страница приложения **всегда** начинается с `{% extends 'layout/base.html' %}`, затем при необходимости `{% include 'layout/components/meta_tags.html' %}` (пример: `src/home/templates/home/index.html`, `src/users/templates/users/profile.html`, `src/users/templates/users/all_users.html`).
-- Крупная страница дробится на секции-компоненты внутри приложения: `src/home/templates/home/components/{hero,about,stack,chartjs}.html`; каждая секция имеет свой `id` для якорной навигации.
+- Крупная страница дробится на секции-компоненты внутри приложения: `src/home/templates/home/components/{hero,problems,features,workflow,roles,security,scale,faq,cta}.html`; каждая секция имеет свой `id` для якорной навигации.
 - Фрагменты для HTMX **не** наследуют `base.html` (см. `src/users/templates/users/components/*.html`).
 - Шаблоны-письма лежат в `src/users/templates/users/mail_layouts/` и `src/templates/registration/password_reset_email.html`.
 - Django-конвенция `registration/` используется для страниц аутентификации (`src/templates/registration/login.html`, `signup.html`, `password_reset_*.html`).

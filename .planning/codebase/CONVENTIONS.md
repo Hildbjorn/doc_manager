@@ -3,7 +3,7 @@
 **Дата анализа:** 2026-12-25
 
 Проект — сгенерированный каркас `cdp.pyz` (Django 5.2, DRF, Bootstrap 5, HTMX, SCSS),
-поверх которого строится доменное приложение «Doc Manager». Соглашения ниже описывают
+поверх которого строится доменное приложение «ДелоПоток». Соглашения ниже описывают
 то, что реально используется в коде, и то, чего следует придерживаться в новом коде.
 
 ## Соглашения об именовании
@@ -213,7 +213,8 @@ from .forms import EmailAuthenticationForm       # внутри приложен
 **Атрибуты и доступность:**
 - HTMX: `hx-get`/`hx-post`, `hx-target="#modal-content"`, `hx-swap="innerHTML"`,
   `hx-indicator="#spinner_modal"`, `hx-trigger="click"`.
-- Идентификаторы секций задаются и используются в тестах: `id="hero"`, `id="chartjs"`
+- Идентификаторы секций задаются и используются в тестах: `id="hero"`,
+  `problems`, `features`, `how`, `roles`, `security`, `scale`, `faq`, `start`
   (`src/home/templates/home/components/`), `id="profile"`, `id="all_users"`.
 - ARIA-атрибуты обязательны у интерактивных элементов: `aria-label`, `role="alert"`,
   `aria-live="assertive"`, `aria-controls` (`src/templates/layout/components/messages.html`,
