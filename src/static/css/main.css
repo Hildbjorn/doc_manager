@@ -9619,8 +9619,12 @@ header {
   .footer dt,
   .footer dd,
   .footer li,
-  .footer a {
+  .footer a:not(.btn) {
     color: inherit; }
+  .footer .btn-light {
+    color: #0B2A4A; }
+    .footer .btn-light:hover, .footer .btn-light:focus-visible {
+      color: #0B2A4A; }
   .footer .footer__title {
     color: rgba(248, 249, 250, 0.5); }
   .footer .footer__brand-name {

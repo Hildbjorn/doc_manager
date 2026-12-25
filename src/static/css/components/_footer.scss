@@ -13,8 +13,19 @@
     dt,
     dd,
     li,
-    a {
+    a:not(.btn) {
         color: inherit;
+    }
+
+    // Кнопки в подвале не наследуют цвет ссылок: иначе текст
+    // «белым по белому» на btn-light.
+    .btn-light {
+        color: $brand-navy;
+
+        &:hover,
+        &:focus-visible {
+            color: $brand-navy;
+        }
     }
 
     .footer__title {
