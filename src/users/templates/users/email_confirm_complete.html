@@ -1,0 +1,19 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Активация учётной записи завершена{% endblock %}
+
+{% block content %}
+  <div class="container bg-body-tertiary rounded shadow-sm w-auto my-auto p-3 p-lg-4">
+    <h2>Активация завершена</h2>
+    <div class="my-4">
+      <p><b>Ваш e-mail подтверждён.</b></p>
+      <p>Учётная запись активирована. Теперь вы можете войти на сайт.</p>
+    </div>
+    <div class="d-flex flex-wrap justify-content-end gap-2 px-3">
+      <a href="{% url 'profile_login' %}?next={% url 'profile' %}" class="btn btn-primary">
+        Войти
+      </a>
+    </div>
+  </div>
+{% endblock %}

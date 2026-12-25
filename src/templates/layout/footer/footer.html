@@ -1,0 +1,103 @@
+{% load static %}
+
+<footer class="footer mt-auto">
+  <div class="container">
+    <div class="row g-4 footer__top">
+      <div class="col-12 col-lg-4">
+        <a class="footer__brand" href="{% url 'index' %}#hero">
+          <img
+            class="footer__brand-logo"
+            src="{% static 'img/logo.png' %}"
+            alt="{{ site_name }}"
+            width="36"
+            height="36"
+          />
+          <span class="footer__brand-name">{{ site_name }}</span>
+        </a>
+        <p class="footer__about">
+          Заготовка Django проекта: окружение, авторизация, профиль и
+          адаптивный интерфейс готовы к работе с первого запуска.
+        </p>
+        <div class="footer__badges">
+          <span>Django</span>
+          <span>Bootstrap 5</span>
+          <span>HTMX</span>
+          <span>SCSS</span>
+          <span>Chart.js</span>
+        </div>
+      </div>
+
+      <div class="col-6 col-lg-2">
+        <h2 class="footer__title">Разделы</h2>
+        <ul class="footer__links">
+          <li><a href="{% url 'index' %}#hero">Главная</a></li>
+          <li><a href="{% url 'index' %}#about">О шаблоне</a></li>
+          <li><a href="{% url 'index' %}#stack">Стек технологий</a></li>
+          <li><a href="{% url 'index' %}#chartjs">Скорость запуска</a></li>
+        </ul>
+      </div>
+      <div class="col-6 col-lg-3">
+        <h2 class="footer__title">Стек</h2>
+        <ul class="footer__links">
+          <li><a href="{% url 'index' %}#stack-backend">Backend</a></li>
+          <li><a href="{% url 'index' %}#stack-frontend">Frontend</a></li>
+          <li><a href="{% url 'index' %}#stack-infra">Инфраструктура</a></li>
+        </ul>
+      </div>
+
+      <div class="col-12 col-lg-3">
+        <h2 class="footer__title">Аккаунт</h2>
+        <ul class="footer__links">
+          {% if user.is_authenticated %}
+            <li><a href="{% url 'profile' %}">Личный кабинет</a></li>
+            {% if user.is_superuser %}
+              <li>
+                <a href="{% url 'admin:index' %}" target="_blank">
+                  Админ-панель
+                </a>
+              </li>
+              <li><a href="{% url 'all_users' %}">Все пользователи</a></li>
+            {% endif %}
+          {% else %}
+            <li>
+              <a
+                href="#"
+                hx-get="{% url 'profile_login_modal' %}"
+                hx-target="#modal-content"
+                hx-trigger="click"
+                data-bs-toggle="modal"
+                data-bs-target="#modal"
+              >
+                Вход
+              </a>
+            </li>
+            <li>
+              <a
+                href="#"
+                hx-get="{% url 'profile_signup_modal' %}"
+                hx-target="#modal-content"
+                hx-trigger="click"
+                data-bs-toggle="modal"
+                data-bs-target="#modal"
+              >
+                Регистрация
+              </a>
+            </li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer__bottom">
+      <span class="footer__copy">
+        &copy; {% now "Y" %} {{ site_name }}
+      </span>
+      <span class="footer__note">
+        Собрано на Django и Bootstrap 5
+      </span>
+      <a class="footer__up" href="#hero">
+        Наверх<i class="bi bi-arrow-up-short"></i>
+      </a>
+    </div>
+  </div>
+</footer>

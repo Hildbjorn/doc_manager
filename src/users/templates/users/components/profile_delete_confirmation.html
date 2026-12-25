@@ -1,0 +1,39 @@
+{% load static %}
+
+<div class="modal-header bg-danger-subtle rounded-top ps-xl-4">
+  <h3 class="modal-title align-middle text-danger" id="staticBackdropLabel">
+    <i class="bi bi-trash me-3"></i>Удаление профиля
+  </h3>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+</div>
+
+<div class="modal-body bg-danger-subtle ps-xl-4">
+  <h3 class="text-danger mb-3">Внимание!</h3>
+  <p>
+    Вы собираетесь удалить свой профиль
+    <span class="text-primary fw-bold">{{ profile }}</span>.
+  </p>
+  <p>Это действие необратимо и приведёт к следующему:</p>
+  <ul>
+    <li>Все ваши данные будут безвозвратно удалены.</li>
+    <li>Вы потеряете доступ к своей учётной записи.</li>
+  </ul>
+  <p>
+    Если вы уверены, нажмите «Удалить».<br />
+    Если хотите отменить, просто закройте это окно.
+  </p>
+</div>
+
+<div class="modal-footer bg-danger-subtle rounded-bottom ps-xl-4">
+  <button type="button" class="btn btn-outline-primary me-2" data-bs-dismiss="modal">
+    Закрыть
+  </button>
+  <form action="{% url 'profile_delete' %}" method="post" hx-indicator="#spinner_modal">
+    {% csrf_token %}
+    <button type="submit" class="btn btn-danger">
+      <i class="bi bi-trash me-2"></i>Удалить
+    </button>
+  </form>
+</div>
+
+{% include 'layout/components/spinner_modal.html' %}

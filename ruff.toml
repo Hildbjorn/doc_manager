@@ -1,0 +1,25 @@
+# Правила линтера ruff для сгенерированного проекта.
+
+target-version = "py311"
+line-length = 88
+
+exclude = [
+    ".git",
+    "env",
+    "src/static",
+    "src/media",
+    "**/migrations/*",
+]
+
+[lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = [
+    "E501",
+    "B008",
+]
+
+[lint.per-file-ignores]
+"**/test_settings.py" = ["F405", "F403"]
+
+[format]
+quote-style = "single"

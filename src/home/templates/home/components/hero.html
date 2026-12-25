@@ -1,0 +1,105 @@
+<section id="hero" class="hero">
+  <span class="hero__glow hero__glow--blue" aria-hidden="true"></span>
+  <span class="hero__glow hero__glow--mint" aria-hidden="true"></span>
+
+  <div class="container position-relative">
+    <div class="row align-items-center g-4 g-lg-5">
+      <div class="col-12 col-lg-7">
+        <p class="hero__eyebrow">
+          <i class="bi bi-stars"></i>
+          Готовая основа для нового проекта
+        </p>
+
+        <h1 class="hero__title">{{ site_name }}</h1>
+
+        <p class="hero__lead">
+          {{ site_description }}: авторизация, профиль, админка и адаптивный
+          интерфейс уже на месте. Остаётся добавить только свою логику.
+        </p>
+        <ul class="hero__badges">
+          <li><i class="bi bi-filetype-py"></i>Django 6</li>
+          <li><i class="bi bi-bootstrap"></i>Bootstrap 5</li>
+          <li><i class="bi bi-lightning-charge"></i>HTMX</li>
+          <li><i class="bi bi-palette"></i>SCSS</li>
+          <li><i class="bi bi-bar-chart-line"></i>Chart.js</li>
+        </ul>
+
+        <div class="hero__actions">
+          {% if user.is_authenticated %}
+            <a href="{% url 'profile' %}" class="btn btn-primary">
+              <i class="bi bi-person-workspace me-2"></i>Личный кабинет
+            </a>
+            {% if user.is_superuser %}
+              <a href="{% url 'admin:index' %}" class="btn btn-outline-light">
+                <i class="bi bi-sliders me-2"></i>Админ-панель
+              </a>
+            {% endif %}
+          {% else %}
+            <button
+              type="button"
+              class="btn btn-primary"
+              hx-get="{% url 'profile_login_modal' %}"
+              hx-target="#modal-content"
+              hx-trigger="click"
+              data-bs-toggle="modal"
+              data-bs-target="#modal"
+            >
+              <i class="bi bi-box-arrow-in-right me-2"></i>Вход
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline-light"
+              hx-get="{% url 'profile_signup_modal' %}"
+              hx-target="#modal-content"
+              hx-trigger="click"
+              data-bs-toggle="modal"
+              data-bs-target="#modal"
+            >
+              <i class="bi bi-person-plus me-2"></i>Регистрация
+            </button>
+          {% endif %}
+          <a href="#stack" class="btn btn-link hero__more">
+            Стек технологий<i class="bi bi-arrow-down-short"></i>
+          </a>
+        </div>
+      </div>
+
+      <div class="col-12 col-lg-5">
+        <div
+          class="hero__terminal"
+          role="img"
+          aria-label="Пример запуска генератора в терминале"
+        >
+          <div class="hero__terminal-bar">
+            <span class="hero__dots" aria-hidden="true"><i></i><i></i><i></i></span>
+            <span class="hero__terminal-title">терминал</span>
+          </div>
+          <pre class="hero__terminal-body"><code><span class="hero__prompt">$</span> py cdp.pyz
+<span class="hero__muted">Имя проекта:</span> mysite
+<span class="hero__muted">E-mail админа:</span> admin@example.com
+<span class="hero__ok">✓ Проект готов</span>
+<span class="hero__accent">→ http://127.0.0.1:8000</span></code></pre>
+        </div>
+      </div>
+    </div>
+
+    <dl class="hero__stats row">
+      <div class="col-6 col-lg-3">
+        <dt>1 команда</dt>
+        <dd>до рабочего сервера</dd>
+      </div>
+      <div class="col-6 col-lg-3">
+        <dt>3 приложения</dt>
+        <dd>common, users, home</dd>
+      </div>
+      <div class="col-6 col-lg-3">
+        <dt>20+ компонентов</dt>
+        <dd>форм, шаблонов и стилей</dd>
+      </div>
+      <div class="col-6 col-lg-3">
+        <dt>0 рутины</dt>
+        <dd>окружение и миграции</dd>
+      </div>
+    </dl>
+  </div>
+</section>

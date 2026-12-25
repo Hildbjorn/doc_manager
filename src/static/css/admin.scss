@@ -1,0 +1,942 @@
+// Стили админ-панели
+//
+// Админка Django — отдельный интерфейс со своими CSS-переменными
+// (--header-bg, --link-fg, --button-bg и т.д.) и своей разметкой.
+// Bootstrap здесь не подключается: шаблоны админки не используют его
+// классы, а его сброс (шрифт, заголовки, кнопки) перебивал стили Django.
+// Вместо этого переменные админки получают значения из палитры проекта.
+
+@import "abstracts/_colors";
+@import "abstracts/_variables";
+
+$radius: 0.5rem;
+$avatar_thumbnail_size: 150px;
+$image_tag_width: 160px;
+$image_tag_height: 90px;
+$image_thumbnail_width: 320px;
+$image_thumbnail_height: 180px;
+$text_field_width: 250px;
+$color_preview_size: 20px;
+
+$admin-border: #ced4da;
+$admin-hairline: #e4e8eb;
+$admin-quiet: #6c757d;
+$admin-dark: #495057;
+$admin-primary-dark: #23303f;
+
+// ----------------------------------------------------------------------
+// Палитра проекта для переменных Django.
+//
+// Блок повторяет светлую тему для data-theme="dark" на случай, если в
+// localStorage остался тёмный выбор: проект живёт только в светлой теме,
+// поэтому админка тоже.
+// ----------------------------------------------------------------------
+
+:root,
+html[data-theme="light"],
+html[data-theme="dark"] {
+    color-scheme: light;
+
+    --primary: #{$primary};
+    --secondary: #{$primary};
+    --accent: #ffffff;
+
+    --body-fg: #{$dark};
+    --body-bg: #ffffff;
+    --body-quiet-color: #{$admin-quiet};
+    --body-medium-color: #{$admin-dark};
+    --body-loud-color: #{$primary};
+
+    --header-color: rgba(255, 255, 255, 0.85);
+    --header-bg: #{$primary};
+    --header-link-color: #ffffff;
+    --header-branding-color: #ffffff;
+
+    --breadcrumbs-fg: rgba(255, 255, 255, 0.78);
+    --breadcrumbs-link-fg: #ffffff;
+    --breadcrumbs-bg: #{$admin-primary-dark};
+
+    --link-fg: #{$link};
+    --link-hover-color: #{darken($link, 12%)};
+    --link-selected-fg: #{$primary};
+
+    --hairline-color: #{$admin-hairline};
+    --border-color: #{$admin-border};
+
+    --error-fg: #{$danger};
+
+    // Ответы Django 6.1 рисуют иконку и фон сообщения из переменных,
+    // Django 5.2 — только фон, иконку берёт из background в base.css.
+    --message-info-bg: #e8f2fb;
+    --message-success-bg: #{$secondary};
+    --message-warning-bg: #fff6d9;
+    --message-error-bg: #fdecea;
+    --message-debug-bg: #f1f3f5;
+
+    --darkened-bg: #{$light};
+    --selected-bg: #{$secondary};
+    --selected-row: #{$secondary};
+
+    --button-fg: #ffffff;
+    --button-bg: #{$primary};
+    --button-hover-bg: #{darken($primary, 8%)};
+    --default-button-bg: #{darken($primary, 5%)};
+    --default-button-hover-bg: #{darken($primary, 12%)};
+    --close-button-bg: #{$admin-quiet};
+    --close-button-hover-bg: #{$admin-dark};
+    --delete-button-bg: #{$danger};
+    --delete-button-hover-bg: #{darken($danger, 8%)};
+
+    --object-tools-fg: #ffffff;
+    --object-tools-bg: #{$primary};
+    --object-tools-hover-bg: #{darken($primary, 8%)};
+
+    --font-family-primary: #{$font-stack};
+}
+
+@import "../fonts/fonts.scss";
+
+// ----------------------------------------------------------------------
+// Базовые элементы
+// ----------------------------------------------------------------------
+
+body {
+    font: 100% $font-stack;
+    font-size: 0.9375rem;
+    color: $dark;
+    background-color: #ffffff;
+
+    h2,
+    .h2 {
+        font-size: 1.5rem;
+        font-weight: 700;
+    }
+
+    table {
+        caption-side: unset;
+    }
+
+    .deletelink,
+    .cancel-link {
+        height: unset !important;
+    }
+}
+
+a {
+    text-decoration: none;
+    transition: color 0.15s, background 0.15s;
+
+    &:focus,
+    &:hover {
+        text-decoration: none;
+    }
+}
+
+h1,
+h2,
+h3,
+h4,
+h5 {
+    color: $primary;
+}
+
+#content h1 {
+    margin-bottom: 1.25rem;
+    font-size: 1.75rem;
+    font-weight: 900;
+    color: $primary;
+}
+
+// ----------------------------------------------------------------------
+// Шапка и хлебные крошки
+// ----------------------------------------------------------------------
+
+#header {
+    padding: 12px 40px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    z-index: 10;
+}
+
+#branding {
+    align-items: center;
+}
+
+#site-name {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 20px 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #ffffff;
+
+    img {
+        width: 32px;
+        height: 32px;
+        flex-shrink: 0;
+        border-radius: 50%;
+    }
+}
+
+#site-name a:link,
+#site-name a:visited {
+    color: #ffffff;
+}
+
+#branding a:hover {
+    text-decoration: none;
+}
+
+#user-tools {
+    letter-spacing: 0.4px;
+
+    a,
+    #logout-form button {
+        border-bottom-color: rgba(255, 255, 255, 0.3);
+    }
+}
+
+#logout-form button {
+    color: var(--header-link-color);
+}
+
+// 5.2 — div.breadcrumbs, 6.1 — ol.breadcrumbs
+div.breadcrumbs,
+ol.breadcrumbs {
+    padding: 10px 40px;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.78);
+
+    a {
+        color: #ffffff;
+    }
+
+    li {
+        color: rgba(255, 255, 255, 0.78);
+
+        &:not([aria-current="page"])::after {
+            color: rgba(255, 255, 255, 0.45);
+        }
+    }
+}
+
+#content {
+    padding: 24px 40px 40px;
+}
+
+// Колокольчик темы спрятан: проект живёт в светлой теме, а скрипт
+// переключения из dark_mode.css не подключается (см. base_site.html).
+.theme-toggle {
+    display: none !important;
+}
+
+// ----------------------------------------------------------------------
+// Карточки разделов (модули)
+// ----------------------------------------------------------------------
+
+.module {
+    background: #ffffff;
+    border-radius: $radius;
+    box-shadow: 0 1px 2px rgba(16, 24, 40, 0.06), 0 1px 3px rgba(16, 24, 40, 0.1);
+    margin-bottom: 24px;
+    overflow: hidden;
+}
+
+.module h2,
+.module caption,
+.inline-group h2,
+fieldset .fieldset-heading,
+fieldset .inline-heading {
+    padding: 10px 16px;
+    background: $light;
+    border-bottom: 1px solid $admin-hairline;
+    color: $primary;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+}
+
+.module caption,
+.inline-group h2 {
+    text-align: left;
+}
+
+// Django красит ссылку заголовка раздела в цвет шапки (белый), потому что
+// считает, что фон раздела — тоже шапка. У нас фон светлый.
+#content .module caption a.section:link,
+#content .module caption a.section:visited,
+#content .module h2 a:link,
+#content .module h2 a:visited {
+    color: $primary;
+}
+
+#content-related {
+    border-radius: $radius;
+    padding-bottom: 8px;
+}
+
+#content-related .module {
+    background: none;
+    border-radius: 0;
+    box-shadow: none;
+    margin-bottom: 0;
+}
+
+#content-related .module h2 {
+    padding: 16px;
+    background: none;
+    border-bottom: 1px solid $admin-hairline;
+    color: $primary;
+    font-size: 1rem;
+    letter-spacing: 0;
+    text-transform: none;
+}
+
+// ----------------------------------------------------------------------
+// Таблицы
+// ----------------------------------------------------------------------
+
+#result_list {
+    background: #ffffff;
+
+    * {
+        vertical-align: middle;
+    }
+
+    thead th {
+        padding: 10px 12px;
+        background: $light;
+        border-bottom: 1px solid $admin-hairline;
+        color: $admin-quiet;
+        font-size: 0.75rem;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+    }
+
+    tbody th,
+    tbody td {
+        padding: 10px 12px;
+        border-bottom: 1px solid $admin-hairline;
+        font-size: 0.875rem;
+    }
+
+    tbody tr:hover {
+        background: rgba($primary, 0.04);
+    }
+
+    p {
+        margin: 0 !important;
+    }
+
+    .field-avatar_tag {
+        img#avatar_tag {
+            max-width: $avatar_tag_size;
+            max-height: $avatar_tag_size;
+            width: auto;
+            height: auto;
+            object-fit: cover;
+            border-radius: $radius;
+        }
+    }
+
+    .field-image_tag {
+        img#image_tag {
+            max-width: $image_tag_width;
+            max-height: $image_tag_height;
+            width: auto;
+            height: auto;
+            object-fit: cover;
+            border-radius: $radius;
+        }
+    }
+
+    .field-icon_tag {
+        img#icon_tag {
+            max-width: $avatar_tag_size;
+            max-height: $avatar_tag_size;
+            width: auto;
+            height: auto;
+            object-fit: cover;
+            border-radius: $radius;
+        }
+    }
+
+    .field-name {
+        text-wrap: nowrap;
+    }
+}
+
+#changelist .changelist-footer {
+    border-top: 1px solid $admin-hairline;
+    border-bottom: 1px solid $admin-hairline;
+}
+
+// ----------------------------------------------------------------------
+// Кнопки и ссылки-действия
+// ----------------------------------------------------------------------
+
+input[type="submit"],
+input[type="button"],
+.button,
+a.button,
+button.button {
+    box-sizing: border-box;
+    padding: 8px 16px;
+    background: $primary;
+    border: 0;
+    border-radius: $radius;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background-color 0.15s ease-in-out, box-shadow 0.15s ease-in-out;
+
+    &:hover,
+    &:focus {
+        background: darken($primary, 8%);
+        color: #ffffff;
+    }
+
+    &:focus-visible {
+        box-shadow: 0 0 0 0.2rem rgba($primary, 0.25);
+    }
+}
+
+input[type="submit"].default,
+.button.default,
+.submit-row input.default {
+    background: darken($primary, 5%);
+
+    &:hover,
+    &:focus {
+        background: darken($primary, 12%);
+    }
+}
+
+// Кнопка массовых действий: у Django своя «вдавленная» рамка, а в 5.2
+// правило с id перебивает обычный класс — повторяем селектор.
+#changelist .actions .button,
+.actions .button {
+    height: auto;
+    padding: 7px 14px;
+    border: 0;
+    border-radius: $radius;
+    background: $primary;
+    box-shadow: none;
+    color: #ffffff;
+    line-height: 1.5;
+    font-size: 0.875rem;
+
+    &:hover,
+    &:focus {
+        background: darken($primary, 8%);
+        color: #ffffff;
+    }
+}
+
+.actions select {
+    height: auto;
+    padding: 6px 8px;
+    border-radius: $radius;
+    color: $dark;
+}
+
+#toolbar form input[type="submit"] {
+    padding: 7px 14px;
+    background: $primary;
+    border: 0;
+    box-shadow: none;
+    color: #ffffff;
+
+    &:hover,
+    &:focus {
+        background: darken($primary, 8%);
+        border-color: transparent;
+        color: #ffffff;
+    }
+}
+
+.object-tools a:link,
+.object-tools a:visited {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.4px;
+}
+
+// Ссылка удаления — красная, но только когда она текстом (например,
+// в инлайн-формах). В .submit-row Django рисует из неё кнопку с красным
+// фоном, и там текст обязан остаться белым: у обоих правил одинаковая
+// специфичность, а admin.css подключается после forms.css.
+a.deletelink:link,
+a.deletelink:visited {
+    color: $danger;
+}
+
+.submit-row a.deletelink,
+.submit-row a.deletelink:link,
+.submit-row a.deletelink:visited {
+    display: inline-flex;
+    align-items: center;
+    height: 2.1875rem;
+    padding: 0 16px;
+    box-sizing: border-box;
+    border-radius: $radius;
+    background: $danger;
+    color: #ffffff;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1;
+}
+
+.submit-row a.deletelink:focus,
+.submit-row a.deletelink:hover,
+.submit-row a.deletelink:active {
+    background: darken($danger, 8%);
+    color: #ffffff;
+    text-decoration: none;
+}
+
+// ----------------------------------------------------------------------
+// Формы
+// ----------------------------------------------------------------------
+
+input:not([type]),
+input[type="text"],
+input[type="password"],
+input[type="email"],
+input[type="url"],
+input[type="number"],
+input[type="tel"],
+textarea,
+select,
+.vTextField {
+    padding: 8px 10px;
+    border: 1px solid $admin-border;
+    border-radius: $radius;
+    color: $dark;
+    background-color: #ffffff;
+    font-size: 0.875rem;
+
+    &:focus {
+        border-color: $primary;
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba($primary, 0.12);
+    }
+}
+
+select {
+    height: auto;
+    min-height: 36px;
+}
+
+.form-row {
+    padding: 12px 16px;
+    border-bottom: 1px solid $admin-hairline;
+}
+
+.aligned label,
+legend,
+label {
+    color: $admin-dark;
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+// 5.2 ставит подписи в колонку 160px, 6.1 — друг под другом.
+// В обоих случаях длинные подсказки не должны наезжать на поля.
+.help,
+p.help,
+div.help {
+    color: $admin-quiet;
+    font-size: 0.75rem;
+    font-style: italic;
+}
+
+fieldset .fieldset-heading {
+    margin-bottom: 0;
+    border: 0;
+    border-radius: $radius $radius 0 0;
+    border-bottom: 1px solid $admin-hairline;
+}
+
+.form-row.errors {
+    background: rgba($danger, 0.04);
+}
+
+.errornote {
+    padding: 10px 14px;
+    border-radius: $radius;
+    border-color: rgba($danger, 0.4);
+    background: rgba($danger, 0.06);
+    color: darken($danger, 10%);
+    font-weight: 500;
+}
+
+ul.errorlist li {
+    color: darken($danger, 8%);
+    font-size: 0.8125rem;
+}
+
+form {
+    .aligned {
+        .file-upload {
+            #avatar-clear_id {
+                margin: 0 0 0 1rem;
+            }
+
+            label {
+                margin: unset;
+                color: $danger;
+            }
+        }
+
+        #id_user_permissions {
+            label {
+                max-width: unset;
+            }
+        }
+
+        #avatar_thumbnail {
+            max-width: $avatar_thumbnail_size;
+            max-height: $avatar_thumbnail_size;
+            width: auto;
+            height: auto;
+            object-fit: cover;
+            border-radius: $radius;
+        }
+
+        #image_thumbnail {
+            max-width: $image_thumbnail_width;
+            max-height: $image_thumbnail_height;
+            width: auto;
+            height: auto;
+            object-fit: cover;
+            border-radius: $radius;
+        }
+
+        #icon_thumbnail {
+            max-width: $avatar_thumbnail_size;
+            max-height: $avatar_thumbnail_size;
+            width: auto;
+            height: auto;
+            object-fit: cover;
+            border-radius: $radius;
+        }
+    }
+}
+
+// Список выбранных групп и прав: рамка вместо тёмной заливки Django.
+// В 5.2 заголовки — .selector-chosen-title, в 6.1 — h2 внутри колонок.
+.selector {
+    border-radius: $radius;
+
+    .selector-available-title,
+    .selector-chosen-title,
+    .selector-available h2,
+    .selector-chosen h2 {
+        padding: 8px 12px;
+        border-bottom: 0;
+        border-radius: $radius $radius 0 0;
+        color: $primary;
+        font-size: 0.8125rem;
+        font-weight: 700;
+        letter-spacing: 0;
+        text-transform: none;
+    }
+
+    .selector-available-title,
+    .selector-available h2 {
+        background: $light;
+        border: 1px solid $admin-border;
+        border-bottom: 0;
+    }
+
+    .selector-chosen-title,
+    .selector-chosen h2 {
+        background: $secondary;
+        border: 1px solid $admin-border;
+        border-bottom: 0;
+    }
+
+    .selector-chosen-title label,
+    .selector-chosen h2 * {
+        color: $primary;
+    }
+
+    select {
+        border-radius: 0;
+    }
+}
+
+.field-color_display {
+    width: $text_field_width;
+
+    .color__field {
+        display: flex;
+        flex-direction: row;
+        align-items: center;
+
+        .color__preview {
+            width: $color_preview_size;
+            height: $color_preview_size;
+            margin-right: 10px;
+            border-radius: 50%;
+        }
+    }
+}
+
+// ----------------------------------------------------------------------
+// Боковое меню и фильтры
+// ----------------------------------------------------------------------
+
+#nav-sidebar {
+    background: #ffffff;
+    border-right: 1px solid $admin-hairline;
+}
+
+#nav-filter {
+    padding: 7px 10px;
+    border-radius: $radius;
+    border-color: $admin-border;
+    font-size: 0.8125rem;
+
+    &:focus {
+        border-color: $primary;
+        outline: 0;
+        box-shadow: 0 0 0 0.2rem rgba($primary, 0.12);
+    }
+}
+
+#nav-sidebar .module caption,
+#nav-sidebar .module th {
+    background: none;
+    border-bottom: 0;
+}
+
+#nav-sidebar a.section,
+#nav-sidebar .current-app .section:link,
+#nav-sidebar .current-app .section:visited {
+    color: $primary;
+    font-weight: 700;
+}
+
+#nav-sidebar .current-model {
+    background: rgba($primary, 0.06);
+}
+
+.toggle-nav-sidebar {
+    border-right: 1px solid $admin-hairline;
+    color: $primary;
+
+    &:hover,
+    &:focus {
+        background-color: $light;
+    }
+}
+
+#changelist-filter {
+    padding-bottom: 8px;
+    border-radius: $radius;
+    background: $light;
+}
+
+#changelist-filter h2 {
+    padding: 10px 16px;
+    border-radius: $radius $radius 0 0;
+    background: rgba($primary, 0.06);
+    color: $primary;
+    font-size: 0.75rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.4px;
+}
+
+#changelist-filter h3,
+#changelist-filter details summary {
+    color: $admin-dark;
+}
+
+#changelist-filter ul {
+    border-bottom: 1px solid $admin-hairline;
+}
+
+#changelist-filter li.selected a {
+    color: $primary;
+    font-weight: 600;
+}
+
+#changelist-filter li.selected {
+    border-left: 3px solid $primary;
+    padding-left: 8px;
+}
+
+#toolbar {
+    padding: 10px 14px;
+    background: $light;
+    border-top: 0;
+    border-bottom: 1px solid $admin-hairline;
+}
+
+#toolbar #searchbar {
+    padding: 6px 10px;
+    border: 1px solid $admin-border;
+    border-radius: $radius;
+}
+
+// ----------------------------------------------------------------------
+// Пагинация и сообщения
+// ----------------------------------------------------------------------
+
+.paginator {
+    padding: 12px 16px;
+    color: $admin-quiet;
+
+    a {
+        border-radius: 0.375rem;
+
+        &:not(.showall) {
+            padding: 2px 8px;
+        }
+    }
+
+    a[aria-current="page"] {
+        background: $primary;
+        color: #ffffff;
+    }
+}
+
+ul.messagelist li {
+    border-radius: $radius;
+    margin-bottom: 12px;
+}
+
+// ----------------------------------------------------------------------
+// Страница входа
+// ----------------------------------------------------------------------
+
+.login {
+    background: $light;
+}
+
+.login #header {
+    padding: 18px 20px;
+    border-radius: $radius $radius 0 0;
+    box-shadow: none;
+}
+
+.login #header h1,
+.login #site-name {
+    font-size: 1.125rem;
+    color: #ffffff;
+}
+
+.login #container {
+    width: 26em;
+    margin: 80px auto;
+    border: 0;
+    border-radius: 0.75rem;
+    box-shadow: 0 10px 30px rgba(16, 24, 40, 0.12);
+}
+
+.login #content {
+    padding: 24px;
+}
+
+.login .form-row {
+    padding: 6px 0;
+    border-bottom: 0;
+    background: none;
+}
+
+.login .form-row label {
+    display: block;
+    margin-bottom: 4px;
+    line-height: 1.5;
+    font-weight: 600;
+}
+
+.login .form-row #id_username,
+.login .form-row #id_password {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 0.9375rem;
+}
+
+.login .submit-row {
+    padding: 1.25em 0 0;
+}
+
+.login .submit-row input {
+    width: 100%;
+    padding: 10px 16px;
+    font-size: 0.9375rem;
+}
+
+.login .password-reset-link {
+    margin-top: 12px;
+    font-size: 0.8125rem;
+}
+
+// ----------------------------------------------------------------------
+// Адаптив
+//
+// Django рассчитан на десктоп (у #container min-width: 980px), мобильную
+// вёрстку включают правила из responsive.css. Здесь только то, что
+// перебивают собственные стили выше.
+// ----------------------------------------------------------------------
+
+@media (max-width: 1024px) {
+    #header {
+        padding: 12px 20px;
+    }
+
+    #content {
+        padding: 20px 20px 32px;
+    }
+
+    div.breadcrumbs,
+    ol.breadcrumbs {
+        padding: 10px 20px;
+    }
+}
+
+@media (max-width: 767px) {
+    #header,
+    #content {
+        padding: 12px 15px;
+    }
+
+    div.breadcrumbs,
+    ol.breadcrumbs {
+        padding: 10px 15px;
+    }
+
+    #content h1 {
+        font-size: 1.375rem;
+    }
+
+    // 5.2 ставит подписи колонкой 160px, из-за чего на телефоне поле
+    // уезжает за экран.
+    .aligned label {
+        width: auto;
+        min-width: 0;
+    }
+
+    .login #container {
+        width: auto;
+        min-width: 0;
+        margin: 40px 15px;
+    }
+
+    .login #content {
+        padding: 20px;
+    }
+
+    .login #header {
+        padding: 15px;
+    }
+}

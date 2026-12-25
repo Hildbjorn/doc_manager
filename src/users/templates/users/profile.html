@@ -1,0 +1,17 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Личный кабинет{% endblock %}
+
+{% block meta_tags %}
+  {% include 'layout/components/meta_tags.html' %}
+{% endblock %}
+
+{% block content %}
+  <section id="profile" class="my-4">
+    <div class="container py-3 py-lg-5">
+      <h2 class="mb-4">Личный кабинет</h2>
+      {% include 'users/components/personal_data.html' %}
+    </div>
+  </section>
+{% endblock %}

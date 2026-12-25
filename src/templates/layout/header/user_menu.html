@@ -1,0 +1,82 @@
+{% load static %}
+
+<ul class="navbar-nav align-items-xl-center mt-4 mt-xl-0">
+  {% if request.user.is_authenticated %}
+    <li class="nav-item dropdown">
+      <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" role="button" data-bs-toggle="dropdown" data-bs-display="static" aria-expanded="false">
+        <i class="bi bi-person-lines-fill fs-4 me-2"></i>
+        <span class="d-inline-block d-xl-none text-light">Меню пользователя</span>
+      </a>
+
+      <ul class="dropdown-menu dropdown-menu-lg-end">
+        <li>
+          <a class="dropdown-item" href="{% url 'profile' %}" title="{{ user }}">
+            <i class="bi bi-person-workspace me-2"></i>Профиль
+          </a>
+        </li>
+
+        {% if user.is_superuser %}
+          <li><hr class="dropdown-divider" /></li>
+          <li>
+            <a class="dropdown-item" href="{% url 'admin:index' %}" target="_blank">
+              <b><i class="bi bi-sliders2-vertical me-2"></i>Панель администратора</b>
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="{% url 'all_users' %}">
+              <i class="bi bi-people me-2"></i>Все пользователи
+            </a>
+          </li>
+          <li>
+            <form action="{% url 'delete_inactive_profiles' %}" method="post">
+              {% csrf_token %}
+              <button type="submit" class="dropdown-item text-danger">
+                <i class="bi bi-trash me-2"></i>Удалить неактивных
+              </button>
+            </form>
+          </li>
+        {% endif %}
+
+        <li><hr class="dropdown-divider" /></li>
+        <li>
+          <form id="logout-form" method="post" action="{% url 'profile_logout' %}">
+            {% csrf_token %}
+            <button class="dropdown-item" type="submit">
+              <i class="bi bi-box-arrow-right me-2"></i>Выход
+            </button>
+          </form>
+        </li>
+      </ul>
+    </li>
+  {% else %}
+    <li>
+      <div class="d-flex align-self-end align-items-center">
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-light me-3"
+          hx-get="{% url 'profile_login_modal' %}"
+          hx-target="#modal-content"
+          hx-trigger="click"
+          data-bs-toggle="modal"
+          data-bs-target="#modal"
+          aria-label="Вход"
+        >
+          <i class="bi bi-box-arrow-in-right fs-5 px-1"></i>
+        </button>
+
+        <button
+          type="button"
+          class="btn btn-sm btn-link text-light"
+          hx-get="{% url 'profile_signup_modal' %}"
+          hx-target="#modal-content"
+          hx-trigger="click"
+          data-bs-toggle="modal"
+          data-bs-target="#modal"
+          aria-label="Регистрация"
+        >
+          <i class="bi bi-key fs-5 px-1"></i>
+        </button>
+      </div>
+    </li>
+  {% endif %}
+</ul>

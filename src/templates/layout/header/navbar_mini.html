@@ -1,0 +1,38 @@
+{% load static %}
+
+<nav
+  id="navbar_mini"
+  class="navbar navbar-expand-xl"
+  style="display: none; background-color: rgba(var(--bs-primary-rgb), 0.75) !important; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); min-height: 24px;"
+>
+  <div class="container py-0">
+    <a class="navbar-brand flex-nowrap py-0" href="{% url 'index' %}">
+      <img
+        class="rounded-circle flex-shrink-0"
+        src="{% static 'img/logo.png' %}"
+        alt="{{ site_name }}"
+        width="24"
+        height="24"
+      />
+      <span class="ms-1 fs-6 fw-bold">{{ site_name }}</span>
+    </a>
+
+    <button
+      class="navbar-toggler border-0 py-0"
+      type="button"
+      data-bs-toggle="offcanvas"
+      data-bs-target="#offcanvasNavbar"
+      aria-controls="offcanvasNavbar"
+      aria-label="Переключить навигацию"
+    >
+      <i class="bi bi-list text-light"></i>
+    </button>
+
+    <div class="collapse navbar-collapse">
+      <ul class="navbar-nav mx-auto gap-2 small">
+        {% include 'layout/header/nav_links.html' %}
+      </ul>
+      {% include 'layout/header/user_menu.html' %}
+    </div>
+  </div>
+</nav>

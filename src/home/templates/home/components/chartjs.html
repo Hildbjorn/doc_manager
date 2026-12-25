@@ -1,0 +1,53 @@
+<section id="chartjs" class="chartjs-section">
+  <div class="container">
+    <div class="chartjs-section__head">
+      <p class="section-eyebrow">Скорость запуска</p>
+      <h2 class="section-title">Сколько времени экономит генератор</h2>
+      <p class="section-text">
+        Развернуть Django-проект вручную — это окружение, структура,
+        настройки, авторизация, миграции и первый запуск. Ниже — сколько
+        занимает каждый шаг без генератора и с ним.
+      </p>
+    </div>
+
+    <div class="chartjs-section__stats">
+      <div class="chartjs-stat">
+        <span class="chartjs-stat__label">Вручную</span>
+        <span class="chartjs-stat__value">≈ 8 ч</span>
+        <span class="chartjs-stat__note">от пустой папки до первого входа</span>
+      </div>
+      <div class="chartjs-stat">
+        <span class="chartjs-stat__label">С генератором</span>
+        <span class="chartjs-stat__value">≈ 3 мин</span>
+        <span class="chartjs-stat__note">одна команда и несколько ответов</span>
+      </div>
+      <div class="chartjs-stat chartjs-stat--accent">
+        <span class="chartjs-stat__label">Экономия</span>
+        <span class="chartjs-stat__value">≈ 8 ч</span>
+        <span class="chartjs-stat__note">столько рутины снимает генератор</span>
+      </div>
+    </div>
+
+    <div class="chartjs-section__panel">
+      <div class="chartjs-section__panel-head">
+        <h3 class="chartjs-section__panel-title">
+          Сэкономленное время по шагам, часы
+        </h3>
+        <p class="chartjs-section__panel-text">
+          Чем длиннее полоса, тем больше рутины снимает генератор.
+          Наведите курсор на полосу, чтобы увидеть оба варианта.
+          Данные демонстрационные — замените их на свои
+          в <code>static/js/chartjs-init.js</code>.
+        </p>
+      </div>
+
+      <div class="chartjs-section__canvas">
+        <canvas
+          id="chartjs-speed"
+          role="img"
+          aria-label="Сравнение времени развёртывания Django-проекта вручную и с генератором"
+        ></canvas>
+      </div>
+    </div>
+  </div>
+</section>

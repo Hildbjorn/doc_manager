@@ -1,0 +1,28 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Активация учётной записи не завершена{% endblock %}
+
+{% block content %}
+  <div class="container bg-body-tertiary rounded shadow-sm w-auto my-auto p-3 p-lg-4">
+    <h2>Не получилось</h2>
+    <div class="my-4">
+      <p><b>Ваш e-mail не подтверждён.</b></p>
+      <p>Ссылка на активацию неверна или устарела.</p>
+      <p>Пожалуйста, пройдите регистрацию повторно.</p>
+    </div>
+    <div class="d-flex flex-wrap justify-content-end gap-2 px-3">
+      <button
+        type="button"
+        class="btn btn-primary"
+        hx-get="{% url 'profile_signup_modal' %}"
+        hx-target="#modal-content"
+        hx-trigger="click"
+        data-bs-toggle="modal"
+        data-bs-target="#modal"
+      >
+        <i class="bi bi-key me-2"></i>Повторная регистрация
+      </button>
+    </div>
+  </div>
+{% endblock %}

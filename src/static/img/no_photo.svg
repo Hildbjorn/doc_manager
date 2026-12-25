@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" role="img" aria-label="Нет фотографии">
+  <rect width="128" height="128" rx="16" fill="#E9ECEF"/>
+  <circle cx="64" cy="48" r="22" fill="#ADB5BD"/>
+  <path d="M24 112c0-22 18-36 40-36s40 14 40 36" fill="#ADB5BD"/>
+</svg>

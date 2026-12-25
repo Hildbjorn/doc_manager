@@ -1,0 +1,19 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+
+{% block title %}Письмо отправлено{% endblock %}
+
+{% block content %}
+  <div class="container bg-body-tertiary rounded shadow-sm w-auto my-auto p-3 p-lg-4">
+    <h2>Подтверждение E-mail</h2>
+    <div class="mt-4">
+      <p><b>Письмо с инструкциями по подтверждению e-mail отправлено.</b></p>
+      <p>
+        Если вы не получили письмо, пожалуйста, убедитесь, что вы ввели
+        существующий адрес, и проверьте папку «Спам».
+      </p>
+      <p>Данную страницу можно закрыть.</p>
+      <p><b>Спасибо!</b></p>
+    </div>
+  </div>
+{% endblock %}

@@ -1,0 +1,56 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Регистрация пользователя{% endblock %}
+
+{% block content %}
+  <div class="container bg-body-tertiary rounded shadow-sm w-auto my-auto p-3 p-lg-4">
+    <h2>Регистрация пользователя</h2>
+    <div class="mt-4">
+      <form action="" method="post" enctype="multipart/form-data" class="form">
+        {% csrf_token %}
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">
+            {% for error in form.non_field_errors %}{{ error }}<br />{% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="form-floating my-3">
+          {{ form.email|attr:'id:id_username'|attr:'placeholder:name@example.com' }}
+          <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+          <div class="text-danger">{{ form.email.errors }}</div>
+        </div>
+
+        <div class="form-floating my-3">
+          {{ form.password1|attr:'id:id_password1'|attr:'placeholder:Пароль' }}
+          <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+          <div class="form-text">{{ form.password1.help_text }}</div>
+          <div class="form-text text-danger">{{ form.password1.errors }}</div>
+        </div>
+
+        <div class="form-floating my-3">
+          {{ form.password2|attr:'id:id_password2'|attr:'placeholder:Пароль' }}
+          <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+          <div class="form-text">{{ form.password2.help_text }}</div>
+          <div class="form-text text-danger">{{ form.password2.errors }}</div>
+        </div>
+
+        <hr class="hr" />
+        <p>Подтвердите, что вы не робот:</p>
+        <div class="d-flex flex-row align-items-center my-3">
+          {{ form.captcha }}<br />
+        </div>
+        <div class="text-danger">{{ form.captcha.errors }}</div>
+        <hr class="hr" />
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 px-3">
+          <button type="submit" class="btn btn-lg btn-primary my-3">
+            <i class="bi bi-person-plus pe-2"></i>Зарегистрироваться
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

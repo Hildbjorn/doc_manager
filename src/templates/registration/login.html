@@ -1,0 +1,49 @@
+{% extends 'layout/base.html' %}
+{% load static %}
+{% load widget_tweaks %}
+
+{% block title %}Вход{% endblock %}
+
+{% block content %}
+  <div class="container bg-body-tertiary rounded shadow-sm w-auto my-auto p-3 p-lg-4">
+    <h2>Вход на сайт</h2>
+    <div class="mt-4">
+      <form action="" method="post" class="form">
+        {% csrf_token %}
+        <input type="hidden" name="next" value="{{ next }}" />
+
+        {% if form.non_field_errors %}
+          <div class="alert alert-danger" role="alert">
+            {% for error in form.non_field_errors %}{{ error }}<br />{% endfor %}
+          </div>
+        {% endif %}
+
+        <div class="form-floating my-3">
+          {{ form.username|add_class:'form-control floating' }}
+          <label for="{{ form.username.id_for_label }}">{{ form.username.label }}</label>
+          <div class="form-text text-danger">{{ form.username.errors }}</div>
+        </div>
+
+        <div class="form-floating my-3">
+          {{ form.password|add_class:'form-control floating'|attr:'placeholder:Пароль' }}
+          <label for="{{ form.password.id_for_label }}">{{ form.password.label }}</label>
+          <div class="form-text text-danger">{{ form.password.errors }}</div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-end gap-2 px-3">
+          <button type="submit" class="btn btn-lg btn-primary my-3">
+            <i class="bi bi-box-arrow-in-right pe-2"></i>Войти
+          </button>
+        </div>
+        <div class="d-flex flex-wrap justify-content-end gap-2 px-3">
+          <a href="{% url 'password_reset' %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-key-fill pe-2"></i>Забыли пароль?
+          </a>
+          <a href="{% url 'profile_signup' %}" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-person-plus pe-2"></i>Регистрация
+          </a>
+        </div>
+      </form>
+    </div>
+  </div>
+{% endblock %}

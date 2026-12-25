@@ -1,0 +1,25 @@
+{% load static %}
+
+<div class="modal-header rounded-top ps-xl-4">
+  <h3 class="modal-title align-middle text-danger" id="staticBackdropLabel">
+    Самостоятельное удаление не предусмотрено
+  </h3>
+  <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+</div>
+
+<div class="modal-body ps-xl-4">
+  <h3 class="mb-3">Удаление суперпользователя невозможно</h3>
+  <ul>
+    <li class="mb-2">
+      <span class="text-primary fw-bold">{{ profile }}</span> является суперпользователем.
+    </li>
+    <li>Самостоятельное удаление суперпользователя невозможно.</li>
+  </ul>
+  <p class="fw-bold">Пожалуйста, обратитесь к администратору.</p>
+</div>
+
+<div class="modal-footer rounded-bottom ps-xl-4">
+  <button type="button" class="btn btn-outline-primary me-2" data-bs-dismiss="modal">
+    Закрыть
+  </button>
+</div>

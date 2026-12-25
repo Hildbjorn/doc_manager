@@ -1,0 +1,43 @@
+{% load static %}
+{% load django_bootstrap5 %}
+
+<!DOCTYPE html>
+<html lang="ru" data-bs-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="csrf-token" content="{{ csrf_token }}" />
+
+    <link href="{% static 'css/main.css' %}" rel="stylesheet" type="text/css" />
+    <link href="{% static 'css/chartjs.css' %}" rel="stylesheet" type="text/css" />
+
+    <script src="{% static 'htmx/htmx.min.js' %}"></script>
+    {% bootstrap_javascript %}
+    <script src="{% static 'chartjs/chart.umd.min.js' %}"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+    <script src="{% static 'js/chartjs-init.js' %}"></script>
+
+    <title>
+      {% block title %}{{ site_name }}{% endblock %}
+    </title>
+
+    {% include 'layout/components/favicons.html' %}
+    {% block meta_tags %}{% endblock %}
+    {% block extra_css %}{% endblock %}
+  </head>
+
+  <body class="bg-body d-flex flex-column min-vh-100">
+    {% include 'layout/components/spinner.html' %}
+    {% include 'layout/components/modal.html' %}
+    {% include 'layout/header/header.html' %}
+
+    <main class="d-flex flex-column flex-fill">
+      {% include 'layout/components/messages.html' %}
+      {% block content %}{% endblock %}
+    </main>
+
+    {% include 'layout/components/scroll_to_top.html' %}
+    {% include 'layout/footer/footer.html' %}
+    {% block extra_js %}{% endblock %}
+  </body>
+</html>

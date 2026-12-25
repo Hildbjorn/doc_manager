@@ -1,0 +1,7 @@
+{% load static %}
+
+{% if user.image %}
+  <img src="{{ user.image.url }}" alt="{{ user }}" class="{{ custom_class }}" />
+{% else %}
+  <img src="{% static 'img/no_photo.svg' %}" alt="{{ user }}" class="{{ custom_class }}" />
+{% endif %}

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Подтверждение E-mail</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 20px 0;
+      background-color: #ededed;
+      font-family: Tahoma, Verdana, Arial, sans-serif;
+      color: #222;
+    }
+    .container {
+      max-width: 650px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border-radius: 8px;
+      overflow: hidden;
+    }
+    .header {
+      padding: 24px 30px;
+      background-color: #29536F;
+      color: #ffffff;
+      text-align: center;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 24px;
+    }
+    .content {
+      padding: 30px;
+      font-size: 16px;
+      line-height: 1.5;
+    }
+    .button {
+      display: inline-block;
+      padding: 14px 24px;
+      margin: 20px 0;
+      background-color: #559D9C;
+      color: #ffffff !important;
+      text-decoration: none;
+      border-radius: 8px;
+      font-weight: bold;
+    }
+    .footer {
+      padding: 18px 30px;
+      background-color: #29536F;
+      color: #ededed;
+      text-align: center;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <h1>{{ site_name }}</h1>
+    </div>
+    <div class="content">
+      <p>Добрый день!</p>
+      <p>
+        Вы получили это письмо, потому что вы (или кто-то другой) зарегистрировались
+        на сайте {{ domain }} с адресом {{ user.email }}.
+      </p>
+      <p>Для завершения регистрации подтвердите ваш e-mail:</p>
+      <p>
+        <a class="button" href="{{ protocol }}://{{ domain }}{% url 'profile_activate' uidb64=uid token=token %}">
+          Подтвердить E-mail
+        </a>
+      </p>
+      <p>
+        Если вы не регистрировались на сайте, просто проигнорируйте это письмо.
+      </p>
+      <p>С уважением,<br><strong>{{ site_name }}</strong></p>
+    </div>
+    <div class="footer">
+      © {% now "Y" %} {{ site_name }}
+    </div>
+  </div>
+</body>
+</html>

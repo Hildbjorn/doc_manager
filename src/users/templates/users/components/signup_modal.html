@@ -1,0 +1,64 @@
+{% load static %}
+{% load widget_tweaks %}
+
+<form
+  id="registration_form"
+  method="post"
+  enctype="multipart/form-data"
+  class="form"
+  hx-post="{% url 'profile_signup_modal' %}"
+  hx-swap="innerHTML"
+  hx-indicator="#spinner_modal"
+>
+  {% csrf_token %}
+
+  <div class="modal-header rounded-top ps-xl-4">
+    <h3 class="modal-title align-middle" id="staticBackdropLabel">
+      <i class="bi bi-key me-3"></i>Регистрация
+    </h3>
+    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Закрыть"></button>
+  </div>
+
+  <div class="modal-body ps-xl-4">
+    {% if form.non_field_errors %}
+      <div class="alert alert-danger" role="alert">
+        {% for error in form.non_field_errors %}{{ error }}<br />{% endfor %}
+      </div>
+    {% endif %}
+
+    <div class="form-floating my-3">
+      {{ form.email|attr:'id:id_username'|attr:'placeholder:name@example.com' }}
+      <label for="{{ form.email.id_for_label }}">{{ form.email.label }}</label>
+      <div class="text-danger">{{ form.email.errors }}</div>
+    </div>
+
+    <div class="form-floating my-3">
+      {{ form.password1|attr:'id:id_password1'|attr:'placeholder:Пароль' }}
+      <label for="{{ form.password1.id_for_label }}">{{ form.password1.label }}</label>
+      <div class="form-text">{{ form.password1.help_text }}</div>
+      <div class="form-text text-danger">{{ form.password1.errors }}</div>
+    </div>
+
+    <div class="form-floating my-3">
+      {{ form.password2|attr:'id:id_password2'|attr:'placeholder:Пароль' }}
+      <label for="{{ form.password2.id_for_label }}">{{ form.password2.label }}</label>
+      <div class="form-text">{{ form.password2.help_text }}</div>
+      <div class="form-text text-danger">{{ form.password2.errors }}</div>
+    </div>
+
+    <hr class="hr" />
+    <p>Подтвердите, что вы не робот:</p>
+    <div class="d-flex flex-row align-items-center my-3">
+      {{ form.captcha }}<br />
+    </div>
+    <div class="text-danger">{{ form.captcha.errors }}</div>
+  </div>
+
+  <div class="modal-footer rounded-bottom ps-xl-4">
+    <button type="submit" class="btn btn-primary">
+      <i class="bi bi-power me-2"></i>Зарегистрироваться
+    </button>
+  </div>
+</form>
+
+{% include 'layout/components/spinner_modal.html' %}

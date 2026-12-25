@@ -1,0 +1,31 @@
+# Python
+*.py[cod]
+__pycache__/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Виртуальное окружение
+env/
+.venv/
+venv/
+
+# Переменные окружения
+.env
+.env.local
+
+# Django
+*.log
+*.pot
+db.sqlite3
+staticfiles/
+src/media/*
+!src/media/.gitkeep
+
+# IDE
+.idea/
+.vscode/
+.history/
