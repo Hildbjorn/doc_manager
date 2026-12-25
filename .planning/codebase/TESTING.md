@@ -27,29 +27,15 @@ python manage.py test --keepdb -v 2   # переиспользовать тес�
 Команда задокументирована в `README.md` («Тесты» → `cd src && python manage.py test`).
 
 **Тестовые настройки:**
-- `src/manage.py` жёстко задаёт `DJANGO_SETTINGS_MODULE = 'doc_manager.settings'`,
-  поэтому тесты идут на боевых настройках из `src/doc_manager/settings.py`.
-- Отдельный модуль `src/doc_manager/test_settings.py` существует:
-  ```python
-  from .settings import *  # noqa: F401,F403
-
-  DATABASES = {
-      'default': {
-          'ENGINE': 'django.db.backends.sqlite3',
-          'NAME': BASE_DIR / 'test_db_temp.sqlite3',
-      }
-  }
-  ```
-  но **нигде не подключается** (единственное упоминание — `per-file-ignores` в
-  `ruff.toml`). Чтобы его использовать, нужен явный флаг:
-  `python manage.py test --settings=doc_manager.test_settings`.
-- Следствие: тесты требуют наличия `src/.env` с `SECRET_KEY`, иначе `settings.py`
-  бросает `ImproperlyConfigured` и тесты не стартуют.
-- Если в окружении задан `DB_ENGINE`, тесты пойдут на PostgreSQL-конфигурацию — для
-  локального прогона нужен SQLite (`test_settings` или пустой `DB_ENGINE`).
-- Тестовая БД для SQLite создаётся в памяти; `test_db_temp.sqlite3` из
-  `test_settings.py` — имя-заглушка, файл не создаётся. Учтите, что
-  `test_db_temp.sqlite3` **не** в `.gitignore` (там только `db.sqlite3`).
+- `src/manage.py` задаёт `DJANGO_SETTINGS_MODULE = 'doc_manager.settings'`,
+  поэтому тесты идут на основных настройках из `src/doc_manager/settings.py`.
+- Отдельного `test_settings.py` больше нет: файл удалён как неподключённый.
+  Для локального прогона нужен `src/.env` с `SECRET_KEY`; в CI переменные
+  `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` передаются через окружение
+  (`.github/workflows/ci.yml`).
+- Если в окружении задан `DB_ENGINE`, тесты пойдут на PostgreSQL-конфигурацию —
+  для локального прогона нужен SQLite (пустой `DB_ENGINE`).
+- Тестовая БД SQLite создаётся в памяти; `*.sqlite3` добавлены в `.gitignore`.
 
 ## Организация тестовых файлов
 
@@ -72,12 +58,16 @@ python manage.py test --keepdb -v 2   # переиспользовать тес�
   ```
   (`src/api/tests.py`)
 
-**Текущий объём:** 3 тест-класса, 8 тестовых методов:
+**Текущий объём:** 7 тест-классов, 21 тестовый метод:
 | Файл | Класс | Тестов |
 |------|-------|--------|
-| `src/home/tests.py` | `HomePageTests` | 2 |
+| `src/home/tests.py` | `HomePageTests` | 3 |
 | `src/users/tests.py` | `AuthenticationTests` | 3 |
 | `src/api/tests.py` | `ApiTests` | 3 |
+| `src/users/tests_hardening.py` | `EmailIdentityTests` | 5 |
+| `src/users/tests_hardening.py` | `StoredXssTests` | 2 |
+| `src/users/tests_hardening.py` | `InactiveUsersCleanupTests` | 3 |
+| `src/users/tests_hardening.py` | `AccessTests` | 2 |
 
 ## Структура теста
 
@@ -218,13 +208,12 @@ coverage html   # отчёт в htmlcov/
 - Админ-миксины `src/common/admin_utils.py`.
 
 **Технические долги тестирования:**
-- `src/doc_manager/test_settings.py` не подключён — изоляция тестовой БД фактически
-  не работает; каждый разработчик зависит от локального `.env`.
-- Нет фабрик/фикстур: пароль `'test-pass-12345'` и e-mail дублируются литералами в
-  `src/users/tests.py` и `src/api/tests.py`.
-- Нет CI: каталог `.github/` отсутствует, тесты и `ruff` запускаются вручную.
+- Нет фабрик/фикстур: пароль `'test-pass-12345'` и e-mail дублируются литералами
+  в `src/users/tests.py`, `src/api/tests.py` и `src/users/tests_hardening.py`.
 - Нет проверки `ruff` в рамках тестового прогона (отдельная команда `ruff check .`).
 - Тесты в `src/api/tests.py` используют «магические» URL-литералы вместо `reverse`.
+- Нет тестов на защищённую выдачу файлов, лимитер входа и аудит — появится
+  вместе с доменными моделями M1.
 
 **Правило для нового кода:** каждый новый view/form/model доменного приложения
 получает как минимум один тест на успешный сценарий и один — на отказ в доступе;
@@ -233,4 +222,4 @@ coverage html   # отчёт в htmlcov/
 
 ---
 
-*Анализ тестирования: 2026-12-25*
+*Анализ тестирования: 2026-12-25, обновлён после закрытия шага 6.*

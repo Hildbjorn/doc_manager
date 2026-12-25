@@ -13,7 +13,10 @@
 - фирменный логотип и фавиконы в `src/static/img/`;
 - Bootstrap 5, Bootstrap Icons, HTMX и шрифт Roboto локально, без CDN;
 - стили на SCSS, собираются в `src/static/css/main.css`;
-- тесты и линтер ruff.
+- регистронезависимый вход по e-mail, уникальность e-mail и псевдонима
+  на уровне БД;
+- логирование, кеш и базовые настройки безопасности;
+- тесты, линтер ruff и CI (GitHub Actions).
 
 Доменные приложения журнала (`documents`, `assignments`, `correspondents`)
 появятся на следующих этапах. Концепция и границы проекта описаны в
@@ -76,21 +79,31 @@ python manage.py createsuperuser
 - `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`;
 - `DATABASE_NAME` для SQLite или блок `DB_*` для PostgreSQL;
 - `SITE_NAME`, `SITE_DESCRIPTION` — название и описание в интерфейсе;
-- `EMAIL_*` для отправки писем.
+- `EMAIL_*` для отправки писем;
+- `CACHE_*`, `LOG_LEVEL`, `SQLITE_TIMEOUT`, `INACTIVE_USER_RETENTION_DAYS`;
+- `TRUST_PROXY_HEADERS=True` — только если приложение стоит за известным
+  обратным прокси, который выставляет `X-Forwarded-Proto`.
+
+В production пустой `ALLOWED_HOSTS` останавливает запуск: домены нужно указать
+явно. Secure-cookies, HSTS и SSL-редирект включаются автоматически при
+`DEBUG=False`.
 
 В режиме отладки письма печатаются в консоль. Для production укажите
 SMTP-параметры и `EMAIL_BACKEND=django.core.mail.backends.smtp.EmailBackend`.
+
+Кеш по умолчанию — `LocMemCache`, он подходит для одного процесса. Несколько
+воркеров требуют общего кеша (например, Redis).
 
 ## PostgreSQL
 
 SQLite подходит для разработки и небольшого подразделения. При росте нагрузки:
 
-1. установите драйвер: `python -m pip install "psycopg[binary]"`;
-2. заполните `DB_*` в `src/.env`;
-3. выполните `python manage.py migrate`.
+1. заполните `DB_*` в `src/.env`;
+2. выполните `python manage.py migrate`.
 
-Код приложения не должен использовать SQLite-специфичные возможности. Переход
-на PostgreSQL также включает полнотекстовый поиск по документам.
+Драйвер `psycopg[binary]` уже входит в `requirements.txt`. Код приложения не
+должен использовать SQLite-специфичные возможности. Переход на PostgreSQL также
+включает полнотекстовый поиск по документам.
 
 ## Структура
 
@@ -135,19 +148,21 @@ python -c "import sass; open('src/static/css/main.css', 'w', encoding='utf-8').w
 ## Тесты и линтер
 
 ```bash
+python -m pip install -r requirements-dev.txt
 cd src
 python manage.py test
 ```
 
-Проверяются главная страница, вход, регистрация, профиль и API.
+Проверяются главная страница, вход, регистрация, профиль, API, регистр e-mail,
+уникальность псевдонима, экранирование HTML и массовое удаление пользователей.
 
 ```bash
-python -m pip install ruff
 ruff check .
 ruff format .
 ```
 
-Правила — в `ruff.toml` в корне проекта.
+Правила — в `ruff.toml` в корне проекта. CI в
+`.github/workflows/ci.yml` запускает линтер, проверку миграций и тесты.
 
 ## Документация проекта
 

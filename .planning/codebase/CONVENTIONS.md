@@ -61,7 +61,6 @@
   - `select = ["E", "F", "I", "B", "UP"]`, `ignore = ["E501", "B008"]`.
   - Исключены `.git`, `env`, `src/static`, `src/media`, `**/migrations/*`.
   - `[format] quote-style = "single"` — **одинарные кавычки** во всём Python-коде.
-- `test_settings.py` получает `F403/F405` в `per-file-ignores` (`ruff.toml`).
 - Отступ — 4 пробела; многострочные вызовы и коллекции — с висячей запятой:
   ```python
   Communications.send_email_to_user(

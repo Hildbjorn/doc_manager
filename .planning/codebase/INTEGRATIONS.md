@@ -22,9 +22,9 @@
 
 **Базы данных:**
 - SQLite по умолчанию: `ENGINE=django.db.backends.sqlite3`, файл `src/db.sqlite3` (переопределяется `DATABASE_NAME`), конфигурация — `src/doc_manager/settings.py:129`
-- PostgreSQL (или любая другая СУБД) включается переменной `DB_ENGINE`: тогда читаются `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` (`src/doc_manager/settings.py:117`). Драйвер PostgreSQL (например `psycopg`) в `requirements.txt` не включён — при переходе на PostgreSQL его нужно добавить
+- PostgreSQL (или любая другая СУБД) включается переменной `DB_ENGINE`: тогда читаются `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT` (`src/doc_manager/settings.py`). Драйвер `psycopg[binary]` включён в `requirements.txt`
 - Клиент: Django ORM; единственная прикладная модель — `users.Profile` (`src/users/models.py`), миграция `src/users/migrations/0001_initial.py`
-- Тестовая БД: отдельный SQLite-файл `src/test_db_temp.sqlite3` через `src/doc_manager/test_settings.py`
+- Тестовая БД: SQLite в памяти на основных настройках; отдельного `test_settings.py` нет
 
 **Файловое хранилище:**
 - Только локальная файловая система: `MEDIA_ROOT = src/media`, `MEDIA_URL = /media/` (`src/doc_manager/settings.py:181`)
@@ -33,7 +33,7 @@
 - Облачных хранилищ (S3, GCS, Azure Blob) нет
 
 **Кэширование:**
-- Не настроено: `CACHES` в настройках отсутствует, используется дефолтный `LocMemCache`; Redis/Memcached не подключены
+- `CACHES` настроен: по умолчанию `LocMemCache` (`CACHE_BACKEND`, `CACHE_LOCATION`, `CACHE_TIMEOUT`); для нескольких процессов нужен общий кеш (Redis/Memcached)
 
 ## Аутентификация и идентификация
 
@@ -92,18 +92,18 @@
 
 **Логи:**
 - Стандартный `logging` Django; логгер используется точечно — `src/common/utils/communications.py:11`
-- Блок `LOGGING` в настройках не определён: работает конфигурация Django по умолчанию (вывод в консоль)
-- Отладочная точка: `print()` вместо логгера в `Communications.send_email` (`src/common/utils/communications.py:58`) и в `DateUtils.get_current_datetime` (`src/common/utils/dates.py:39`)
+- Блок `LOGGING` в настройках задан: консольный обработчик, уровень из `LOG_LEVEL`; `django.request` и `django.security` — `WARNING`
+- `print()` в утилитах заменён на логгер (`src/common/utils/communications.py`, `src/common/utils/dates.py`)
 
 ## CI/CD и развёртывание
 
 **Хостинг:**
-- Не определён: конфигураций Docker, CI (GitHub Actions, GitLab CI), systemd, nginx нет
+- Не определён: конфигураций Docker, systemd, nginx нет
 - Готовые точки входа: `src/doc_manager/wsgi.py`, `src/doc_manager/asgi.py`
 - `README.md` описывает только локальный запуск: `env\Scripts\activate` → `cd src` → `python manage.py runserver`
 
 **CI-пайплайн:**
-- Отсутствует; линтер (`ruff`) и тесты (`manage.py test`) запускаются вручную
+- `.github/workflows/ci.yml`: `ruff check`, `makemigrations --check --dry-run`, `manage.py test` на Python 3.12
 
 ## Конфигурация окружения
 
@@ -113,7 +113,8 @@
 - `DATABASE_NAME` либо `DB_ENGINE`, `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST`, `DB_PORT`
 - `EMAIL_BACKEND`, `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_HOST_USER`, `EMAIL_HOST_PASSWORD`, `EMAIL_USE_TLS`, `EMAIL_USE_SSL`, `DEFAULT_FROM_EMAIL`
 - `SITE_NAME`, `SITE_DESCRIPTION`
-- `RUNNING_DEVELOPMENT_SERVER` — отключает принудительные production-настройки безопасности (`src/doc_manager/settings.py:40`)
+- `CACHE_BACKEND`, `CACHE_LOCATION`, `CACHE_TIMEOUT`, `LOG_LEVEL`, `SQLITE_TIMEOUT`, `INACTIVE_USER_RETENTION_DAYS`
+- `TRUST_PROXY_HEADERS` — включает доверие `X-Forwarded-Proto` только за известным прокси
 
 **Где хранятся секреты:**
 - Файл `src/.env` (существует в рабочей копии, в git не попадает — см. `.gitignore`: `.env`, `.env.local`)

@@ -12,6 +12,27 @@
 
 ---
 
+## Статус на 2026-12-25
+
+Закрыто в каркасе:
+
+- XSS: `|safe` убран, `replace_n` экранирует HTML, сообщения выводятся через
+  `linebreaksbr`;
+- регистронезависимые e-mail и `nic_name`, уникальность закреплена в БД;
+- DRF: `IsAuthenticated` по умолчанию, `BrowsableAPIRenderer` только в `DEBUG`;
+- `Profile.save()` не пересжимает аватар при каждом сохранении и не падает,
+  если файла нет на диске;
+- `LOGGING`, `CACHES`, CI, `requirements-dev.txt`, `psycopg[binary]`;
+- SQLite: WAL и `timeout`;
+- массовое удаление неактивных профилей требует подтверждения и не трогает
+  свежие заявки; смена e-mail требует повторного подтверждения.
+
+Осталось до M1: защищённая выдача `media/`, аудит действий, лимитер попыток
+входа, права на уровне объектов, валидация загрузок, разделение настроек
+`base`/`prod`, обход `MEDIA_ROOT` при удалении профиля.
+
+---
+
 ## Технический долг
 
 **`users.Profile` совмещает три роли: аутентификацию, HR-профиль и файловое хранилище.**
@@ -109,13 +130,14 @@
   с явными сообщениями об ошибках.
 
 **Глобальные настройки DRF небезопасны по умолчанию для домена документов.**
-- Проблема: `DEFAULT_PERMISSION_CLASSES = IsAuthenticatedOrReadOnly`,
+- **Закрыто 2026-12-25:** `IsAuthenticated` по умолчанию, `AllowAny` только
+  у `HealthView`, `BrowsableAPIRenderer` — при `DEBUG`. Троттлинг ещё не задан.
+- Проблема была: `DEFAULT_PERMISSION_CLASSES = IsAuthenticatedOrReadOnly`,
   `BrowsableAPIRenderer` включён всегда, троттлинга нет.
-- Файлы: `src/doc_manager/settings.py` (205-216)
+- Файлы: `src/doc_manager/settings.py`
 - Влияние: новый `ViewSet` без явных `permission_classes` будет отдавать
   документы анонимно на чтение; см. раздел про риски домена.
-- Как исправлять: `IsAuthenticated` по умолчанию, `AllowAny` точечно
-  (`HealthView`), `BrowsableAPIRenderer` только при `DEBUG`, `DEFAULT_THROTTLE_*`.
+- Осталось: `DEFAULT_THROTTLE_*` перед появлением доменных эндпоинтов.
 
 **Пустая локаль при объявленной мультиязычности.**
 - Проблема: `LANGUAGES` содержит `en`, `LocaleMiddleware` включён,
@@ -127,7 +149,9 @@
   либо завести `.po` и команду сборки.
 
 **Дублирование `src/doc_manager/test_settings.py` без подключения.**
-- Проблема: файл никем не используется (нет `pytest.ini`, `DJANGO_SETTINGS_MODULE`
+- **Закрыто 2026-12-25:** файл удалён, тесты идут на основных настройках, CI
+  передаёт `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS` через окружение.
+- Проблема была: файл никем не используется (нет `pytest.ini`, `DJANGO_SETTINGS_MODULE`
   на него не указывает), при этом он всё равно импортирует `settings`, требующий
   `SECRET_KEY`.
 - Файлы: `src/doc_manager/test_settings.py`, `src/manage.py` (9)
@@ -678,10 +702,11 @@
 - Блокирует: сценарии 6 и 1/5 из PROJECT.md.
 
 **Наблюдаемость и эксплуатация.**
-- Проблема: нет `LOGGING`, метрик, error-tracking, healthcheck-мониторинга
-  (есть только `/api/health/`), нет CI, нет Docker/юнита, нет инструкции бэкапа.
-- Файлы: `src/doc_manager/settings.py`, репозиторий (нет `.github/`, `Dockerfile`,
-  `pyproject.toml`, `tox.ini` — проверено поиском).
+- Проблема: нет метрик, error-tracking, healthcheck-мониторинга
+  (есть только `/api/health/`), нет Docker/юнита, нет инструкции бэкапа.
+  `LOGGING` и CI уже настроены.
+- Файлы: `src/doc_manager/settings.py`, `.github/workflows/ci.yml`, репозиторий
+  (нет `Dockerfile`, `pyproject.toml`, `tox.ini`).
 - Блокирует: constraint «Документация развёртывания, бэкапов и перехода на
   PostgreSQL».
 
@@ -733,27 +758,27 @@
 - Приоритет: **Высокий**.
 
 **API-тесты минимальны.**
-- Что не покрыто: состав полей `/api/me/`, поведение `IsAuthenticatedOrReadOnly`
-  при будущих доменных эндпоинтах, отсутствие троттлинга, формат ошибок.
-- Файлы: `src/api/tests.py` (1-30)
+- Что не покрыто: состав полей `/api/me/`, отсутствие троттлинга, формат ошибок.
+  Поведение `IsAuthenticated` по умолчанию и запрет анонимного доступа уже
+  проверяются.
+- Файлы: `src/api/tests.py`
 - Риск: утечка PII/документов в новом эндпоинте без единого упавшего теста.
 - Приоритет: **Высокий** перед добавлением доменных вьюх.
 
 **Тесты не запускаются без локального `.env`.**
+- **Закрыто 2026-12-25:** CI передаёт `SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`
+  через переменные окружения; `test_settings.py` удалён.
 - Что не покрыто: конфигурация тестового окружения. `settings.py` бросает
-  `ImproperlyConfigured` без `SECRET_KEY`, а `.env` в `.gitignore`;
-  `test_settings.py` не подключён.
-- Файлы: `src/doc_manager/settings.py` (22-26), `src/doc_manager/test_settings.py`,
-  `.gitignore` (17)
+  `ImproperlyConfigured` без `SECRET_KEY`, а `.env` в `.gitignore`.
+- Файлы: `src/doc_manager/settings.py`, `.gitignore`, `.github/workflows/ci.yml`
 - Риск: «зелёные» тесты только на машине автора; CI/новый разработчик получают
   падение на старте.
-- Приоритет: **Высокий**.
 
 **Нет измерения покрытия и линтинга в пайплайне.**
+- Линтинг закрыт: `ruff` в `requirements-dev.txt` и в CI.
 - Что не покрыто: `.coverage` в `.gitignore`, но `coverage`/`pytest-cov` не
-  подключены; `ruff` есть как конфиг (`ruff.toml`), но не в зависимостях и не в CI;
-  нет правил `DJ`, `S` (bandit), нет проверки типов.
-- Файлы: `ruff.toml`, `requirements.txt`, `.gitignore`
+  подключены; нет правил `DJ`, `S` (bandit), нет проверки типов.
+- Файлы: `ruff.toml`, `requirements-dev.txt`, `.gitignore`, `.github/workflows/ci.yml`
 - Риск: технический долг растёт без сигналов.
 - Приоритет: **Средний**.
 

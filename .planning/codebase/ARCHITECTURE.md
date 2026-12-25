@@ -92,7 +92,7 @@ HTMX-фрагменты вместо SPA.
 **Конфигурация (`src/doc_manager/`)**
 - Назначение: настройки, корневые URL, WSGI/ASGI, обработчик 404.
 - Расположение: `src/doc_manager/`
-- Содержит: `settings.py`, `urls.py`, `views.py`, `wsgi.py`, `asgi.py`, `test_settings.py`
+- Содержит: `settings.py`, `urls.py`, `views.py`, `wsgi.py`, `asgi.py`
 - Зависит от: `common` (контекст-процессор), `users` (через `AUTH_USER_MODEL`)
 - Используется: всем проектом.
 

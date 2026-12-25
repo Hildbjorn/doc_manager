@@ -43,8 +43,8 @@
 - Транзитивная зависимость django-ranged-response 0.2.0 (аудио-капча)
 
 **Тестирование:**
-- `django.test.TestCase` — стандартный тест-раннер Django, файлы `src/users/tests.py`, `src/api/tests.py`, `src/home/tests.py`
-- Отдельный модуль настроек для тестов: `src/doc_manager/test_settings.py` (переопределяет `DATABASES` на SQLite `test_db_temp.sqlite3`)
+- `django.test.TestCase` — стандартный тест-раннер Django, файлы `src/users/tests.py`, `src/users/tests_hardening.py`, `src/api/tests.py`, `src/home/tests.py`
+- Отдельного `test_settings.py` нет; тесты идут на основных настройках, переменные окружения подставляет CI
 
 **Сборка/разработка:**
 - Ruff — линтер и форматтер, конфигурация `ruff.toml` (`target-version = "py311"`, `line-length = 88`, `quote-style = 'single'`)
@@ -91,16 +91,16 @@
 ## Тестирование и качество кода
 
 - Тесты запускаются `cd src && python manage.py test` (`README.md`)
-- Покрытие: smoke-тесты (`src/home/tests.py`, `src/users/tests.py`, `src/api/tests.py`); pytest, coverage, mypy в зависимостях отсутствуют
+- Покрытие: smoke-тесты и тесты защиты (`src/home/tests.py`, `src/users/tests.py`, `src/users/tests_hardening.py`, `src/api/tests.py`); pytest, coverage, mypy в зависимостях отсутствуют
 - Линтер/форматтер: `ruff check .` и `ruff format .`; исключены `env`, `src/static`, `src/media`, `**/migrations/*` (`ruff.toml`)
-- Pre-commit, CI-проверки не настроены
+- CI: `.github/workflows/ci.yml` — `ruff check`, `makemigrations --check`, `manage.py test`; pre-commit не настроен
 
 ## Соответствие окружению и документации
 
-- `requirements.txt` и фактическое окружение совпадают (проверено `pip list` в `env/`)
+- `requirements.txt` и dev-зависимости зафиксированы (`requirements-dev.txt`: ruff, libsass); PostgreSQL-драйвер `psycopg[binary]` входит в `requirements.txt`
 - Версии в текстах лендинга больше не дублируются: секция «Стек технологий» удалена при редизайне, источник истины — `requirements.txt` (Django 5.2.20)
 - Локализация: `LANGUAGE_CODE = 'ru'`, `TIME_ZONE = 'Europe/Moscow'`, `LANGUAGES = [('ru', ...), ('en', ...)]`, `LOCALE_PATHS = [src/locale]`; каталог `src/locale` содержит только `.gitkeep`, переводы не скомпилированы
 
 ---
 
-*Анализ стека: 2026-12-25*
+*Анализ стека: 2026-12-25, обновлён после закрытия шага 6.*

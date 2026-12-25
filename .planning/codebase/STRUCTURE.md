@@ -18,8 +18,7 @@ doc_manager/                     # корень репозитория (не Dja
 │   │   ├── urls.py
 │   │   ├── views.py
 │   │   ├── wsgi.py
-│   │   ├── asgi.py
-│   │   └── test_settings.py
+│   │   └── asgi.py
 │   ├── common/                  # общие утилиты (без моделей и URL)
 │   │   ├── apps.py
 │   │   ├── context_processors.py
@@ -97,7 +96,7 @@ doc_manager/                     # корень репозитория (не Dja
 
 **`src/doc_manager/`**
 - Назначение: единственный settings-модуль и корневая маршрутизация.
-- Содержит: `settings.py` (все настройки из `.env`), `urls.py` (include приложений + `handler404`), `views.py` (общие фрагменты), `wsgi.py`/`asgi.py`, `test_settings.py` (SQLite для тестов).
+- Содержит: `settings.py` (все настройки из `.env`), `urls.py` (include приложений + `handler404`), `views.py` (общие фрагменты), `wsgi.py`/`asgi.py`.
 - Ключевые файлы: `src/doc_manager/settings.py`, `src/doc_manager/urls.py`, `src/doc_manager/views.py`.
 
 **`src/common/`**
@@ -142,12 +141,12 @@ doc_manager/                     # корень репозитория (не Dja
 - `src/doc_manager/urls.py`: корневой URLconf (`admin/`, `''`, `account/`, `api/`, `captcha/`, `get-messages/`).
 
 **Конфигурация:**
-- `src/doc_manager/settings.py`: приложения (`STANDART_APPS`/`THIRD_PARTY_APPS`/`CUSTOM_APPS`), middleware, шаблоны, БД, `AUTH_USER_MODEL`, DRF, почта, статика.
-- `src/.env` (существует): переменные окружения (`SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `DB_*`, `SITE_*`, `EMAIL_*`).
+- `src/doc_manager/settings.py`: приложения (`STANDART_APPS`/`THIRD_PARTY_APPS`/`CUSTOM_APPS`), middleware, шаблоны, БД, `AUTH_USER_MODEL`, DRF, почта, статика, `LOGGING`, `CACHES`.
+- `src/.env` (существует): переменные окружения (`SECRET_KEY`, `DEBUG`, `ALLOWED_HOSTS`, `DB_*`, `SITE_*`, `EMAIL_*`, `CACHE_*`).
 - `src/.env.example`: шаблон переменных (значения не читать/не копировать).
-- `src/doc_manager/test_settings.py`: SQLite для тестов.
 - `ruff.toml` (корень): линтер/формат (`line-length = 88`, `quote-style = 'single'`).
-- `requirements.txt` (корень): зависимости.
+- `requirements.txt` и `requirements-dev.txt` (корень): рабочие и dev-зависимости.
+- `.github/workflows/ci.yml`: линтер, проверка миграций и тесты.
 
 **Доменная логика:**
 - `src/users/models.py`: `Profile` + политика файлов (`dir_name`, `max_size`).
