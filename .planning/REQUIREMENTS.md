@@ -179,14 +179,67 @@
 
 | Требование | Фаза | Статус |
 |------------|------|--------|
-| — | — | — |
+| ORG-01 | Phase 1 | Pending |
+| ORG-02 | Phase 1 | Pending |
+| ORG-03 | Phase 1 | Pending |
+| ORG-04 | Phase 1 | Pending |
+| ACL-01 | Phase 1 | Pending |
+| ACL-02 | Phase 1 | Pending |
+| DIR-01 | Phase 1 | Pending |
+| DIR-02 | Phase 1 | Pending |
+| NUM-01 | Phase 1 | Pending |
+| NUM-02 | Phase 1 | Pending |
+| NUM-03 | Phase 1 | Pending |
+| DOC-01 | Phase 1 | Pending |
+| FIND-01 | Phase 1 | Pending |
+| AUD-01 | Phase 1 | Pending |
+| AUD-02 | Phase 1 | Pending |
+| DOC-02 | Phase 2 | Pending |
+| DOC-03 | Phase 2 | Pending |
+| DOC-04 | Phase 2 | Pending |
+| DOC-05 | Phase 2 | Pending |
+| DOC-06 | Phase 2 | Pending |
+| DOC-07 | Phase 3 | Pending |
+| NUM-04 | Phase 3 | Pending |
+| NUM-05 | Phase 3 | Pending |
+| AUD-03 | Phase 3 | Pending |
+| ACL-03 | Phase 4 | Pending |
+| ACL-04 | Phase 4 | Pending |
+| FILE-01 | Phase 4 | Pending |
+| FILE-02 | Phase 4 | Pending |
+| FILE-03 | Phase 4 | Pending |
+| FILE-04 | Phase 4 | Pending |
+| DIR-03 | Phase 5 | Pending |
+| DIR-04 | Phase 5 | Pending |
+| DOC-08 | Phase 5 | Pending |
+| FIND-02 | Phase 5 | Pending |
+| FIND-03 | Phase 5 | Pending |
+| FIND-04 | Phase 5 | Pending |
+| PRINT-01 | Phase 6 | Pending |
+| PRINT-02 | Phase 6 | Pending |
+| IMP-01 | Phase 7 | Pending |
+| IMP-02 | Phase 7 | Pending |
+| IMP-03 | Phase 7 | Pending |
+| DASH-01 | Phase 8 | Pending |
+| DASH-02 | Phase 8 | Pending |
 
 **Покрытие:**
 - требований v1.0: 43
-- распределено по фазам: 0
-- без фазы: 43 ⚠️
+- распределено по фазам: 43
+- без фазы: 0 ✅
+
+| Фаза | Требований |
+|------|------------|
+| Phase 1: Основание журнала — оргструктура, роли, нумерация и регистрация | 15 |
+| Phase 2: Все направления и карточка документа | 5 |
+| Phase 3: Отмена, ручной номер и история изменений | 4 |
+| Phase 4: Файлы и права доступа | 6 |
+| Phase 5: Журнал, фильтры и поиск | 6 |
+| Phase 6: Печать карточки и журнала | 2 |
+| Phase 7: Импорт журнала из Excel | 3 |
+| Phase 8: Дашборд журнала | 2 |
 
 ---
 
 *Требования определены: 2026-12-25*
-*Обновлено: 2026-12-25 после старта вехи v1.0*
+*Обновлено: 2026-12-25 после создания roadmap вехи v1.0 (8 фаз, покрытие 43/43)*
